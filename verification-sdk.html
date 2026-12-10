@@ -2893,5 +2893,266 @@ requestAnimationFrame(fit);
 document.fonts && document.fonts.ready.then(fit);
 
 </script>
+
+<script>
+/* this flow's own top bar, relayed to the hub's control bar */
+window.__decentroControls = {
+  bar: 'header.top',
+  items: [
+    { id:'setup', kind:'button', label:'Setup',
+      set:function(){ var b=document.getElementById('btnCtl'); if(b) b.click(); } },
+    { id:'mode', kind:'segment', label:'Mode',
+      options:[{v:'demo',l:'Demo'},{v:'dev',l:'Developer'}],
+      get:function(){ var b=document.querySelector('#modeSeg [data-v][aria-pressed="true"]'); return b?b.getAttribute('data-v'):'demo'; },
+      set:function(v){ var b=document.querySelector('#modeSeg [data-v="'+v+'"]'); if(b) b.click(); } },
+    { id:'os', kind:'segment', label:'Platform',
+      options:[{v:'android',l:'Android'},{v:'ios',l:'iOS'}],
+      get:function(){ var b=document.querySelector('#osSeg [data-os][aria-pressed="true"]'); return b?b.getAttribute('data-os'):'android'; },
+      set:function(v){ var b=document.querySelector('#osSeg [data-os="'+v+'"]'); if(b) b.click(); } },
+    { id:'restart', kind:'button', label:'Restart journey',
+      set:function(){ var b=document.getElementById('btnRestartTop'); if(b) b.click(); } },
+    { id:'inspector', kind:'button', label:'Inspector',
+      set:function(){ var b=document.getElementById('btnDev'); if(b) b.click(); } }
+  ]
+};
+</script>
+
+
+<style data-dcn-layer="baseline">
+/* ══ Decentro-Demo.MD §6 responsive baseline — refreshed 10 Dec 2026 ══
+   Four guarantees: no sideways scroll at any width from 320 up, nothing
+   clipped, one primary action reachable by thumb, readable without zoom. */
+html,body{overflow-x:hidden}
+img,svg,video,canvas{max-width:100%}
+/* iOS zooms any input under 16px on focus — inside an iFrame that reads as the
+   page breaking, so this one is loud on purpose. */
+@media (max-width:768px){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),
+  select,textarea{font-size:16px!important}
+}
+/* Touch ergonomics: only lifts controls that have not set their own height. */
+@media (pointer:coarse){
+  button,[role="button"],summary{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* ── scrollbars: hidden everywhere, scrolling untouched ──────────────────
+   No visible bar on any surface. !important because several flows style
+   their own (.zone-body, .pane, .steps…) with a higher specificity than a
+   universal selector, and those would otherwise keep painting. Hiding the
+   bar does not affect wheel, trackpad, touch, keyboard or programmatic
+   scrolling — only the indicator is gone. */
+*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+</style>
+
+<script data-dcn-layer="bridge">
+/* ══ Demo Hub bridge · 10 Dec 2026 ══════════════════════════════════════════
+   Opened from file://, every iframe gets an opaque origin, so the hub cannot
+   touch this document and its reach-in Demo fill silently fails. The hub then
+   asks over postMessage instead — this is the half that answers. Same code
+   serves http, so behaviour is identical either way.
+
+   It also relays this flow's own chrome. A flow that declares
+   window.__decentroControls publishes those controls to the hub, which draws
+   them in its top control bar and sends the presenter's clicks back here. The
+   flow's own top bar stays hidden while it runs inside the hub, so there is
+   one controller on screen, never two. */
+(function(){
+  if (window.__dcnBridge) return; window.__dcnBridge = 1;
+
+  var RULES = [
+    [/otp|passcode|\bpin\b/i,            '482913'],
+    [/mobile|phone|contact|msisdn|tel/i, '9876543210'],
+    [/e-?mail/i,                         'rakesh.sharma@example.in'],
+    [/\bpan\b/i,                         'ABCDE1234F'],
+    [/ifsc/i,                            'HDFC0001205'],
+    [/upi|vpa|handle/i,                  'rakesh.sharma@okhdfcbank'],
+    [/account.*(number|no)|acc.*num/i,   '50100412887201'],
+    [/passport/i,                        'Z4821907'],
+    [/aadhaar|uid/i,                     '9821'],
+    [/pin ?code|postal|zip/i,            '560025'],
+    [/first.*name|given/i,               'Rakesh'],
+    [/middle/i,                          'Kumar'],
+    [/last.*name|surname|family/i,       'Sharma'],
+    [/company|business|merchant|entity/i,'Aurora & Co.'],
+    [/\bcity\b/i,                        'Bengaluru'],
+    [/\bstate\b/i,                       'Karnataka'],
+    [/address|street|line ?1/i,          '12 Residency Road'],
+    [/amount|value|price/i,              '2499'],
+    [/\bdate\b|dob|birth/i,              '1991-04-12'],
+    [/\bname\b/i,                        'Rakesh Sharma'],
+    [/reference|ref ?id|order/i,         'DEC20261210001']
+  ];
+
+  function hint(el){
+    var t = [el.id, el.name, el.getAttribute('placeholder') || '',
+             el.getAttribute('aria-label') || '', el.className || ''].join(' ');
+    try{
+      var lab = (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]')) || el.closest('label');
+      if(lab) t += ' ' + lab.textContent;
+      var fld = el.closest('.fld,.field,.form-row,.b-field,.inp,.fi');
+      if(fld) t += ' ' + (fld.textContent || '').slice(0, 80);
+    }catch(e){}
+    return t;
+  }
+  function valueFor(el){
+    var type = (el.getAttribute('type') || 'text').toLowerCase();
+    if(type === 'date') return '1991-04-12';
+    if(type === 'email') return 'rakesh.sharma@example.in';
+    if(type === 'tel') return '9876543210';
+    /* single-character boxes are OTP/PIN digits */
+    if(el.maxLength === 1) return String(Math.floor(Math.random() * 10));
+    var h = hint(el);
+    for(var i = 0; i < RULES.length; i++) if(RULES[i][0].test(h)) return RULES[i][1];
+    var ph = (el.getAttribute('placeholder') || '').replace(/^(e\.?g\.?|example|sample)[:.\s]*/i, '').trim();
+    if(ph && !/^(enter|type|select|choose|search|add)\b/i.test(ph)) return ph;
+    if(type === 'number') return '100';
+    return 'Demo value';
+  }
+  /* React and friends track value on the node, so poke the native setter */
+  function setVal(el, v){
+    var proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    var d = Object.getOwnPropertyDescriptor(proto, 'value');
+    if(d && d.set) d.set.call(el, v); else el.value = v;
+    ['input','change','keyup','blur'].forEach(function(ev){
+      el.dispatchEvent(new Event(ev, {bubbles:true}));
+    });
+  }
+  function visible(el){
+    if(el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 8 && r.height > 6;
+  }
+  function fillable(){
+    var n = 0;
+    Array.prototype.forEach.call(document.querySelectorAll(
+      'input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=file]),textarea'), function(el){
+      if(el.disabled || el.readOnly || (el.value || '').trim()) return;
+      var t = (el.getAttribute('type') || '').toLowerCase();
+      if(t === 'checkbox' || t === 'radio') return;
+      if(visible(el)) n++;
+    });
+    return n;
+  }
+
+  function fill(){
+    var n = 0;
+    var els = document.querySelectorAll(
+      'input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=file]),textarea,select');
+    Array.prototype.forEach.call(els, function(el){
+      if(el.disabled || el.readOnly || !visible(el)) return;
+      var type = (el.getAttribute('type') || '').toLowerCase();
+      if(type === 'checkbox' || type === 'radio'){
+        if(!el.checked){ el.click(); n++; }      /* consents gate the primary action */
+        return;
+      }
+      if(el.tagName === 'SELECT'){
+        if(el.selectedIndex > 0) return;
+        var opt = Array.prototype.filter.call(el.options, function(o){ return o.value && !o.disabled; })[0];
+        if(opt){ el.value = opt.value; el.dispatchEvent(new Event('change', {bubbles:true})); n++; }
+        return;
+      }
+      if((el.value || '').trim()) return;
+      setVal(el, valueFor(el)); n++;
+    });
+    /* a flow that ships its own sample data knows its persona better than we do */
+    if(!n){
+      var own = window.prefill || window.useSample || window.fillSample;
+      if(typeof own === 'function'){ try{ own(true); return -1; }catch(e){} }
+      var btn = Array.prototype.filter.call(
+        document.querySelectorAll('button,[onclick],.btn'),
+        function(b){ return /use sample|sample details|fill sample|demo data/i.test(b.innerText || ''); })[0];
+      if(btn && visible(btn)){ btn.click(); return -1; }
+    }
+    return n;
+  }
+
+  function send(msg){
+    msg.source = 'decentro-demo';
+    try{ parent.postMessage(msg, '*'); }catch(e){}
+  }
+
+  /* ── this flow's own chrome, published to the hub's control bar ──────────
+     Each item is read live before publishing, so a segment shows the state
+     the flow is actually in rather than whatever it was at load. */
+  function controlSpec(){
+    var C = window.__decentroControls;
+    if(!C || !C.items || !C.items.length) return null;
+    var out = [];
+    C.items.forEach(function(it){
+      if(typeof it.when === 'function'){ try{ if(!it.when()) return; }catch(e){} }
+      var v = null;
+      if(typeof it.get === 'function'){ try{ v = it.get(); }catch(e){} }
+      out.push({id:it.id, kind:it.kind || 'button', label:it.label || it.id,
+                options:it.options || null, value:v});
+    });
+    return out;
+  }
+  function publishControls(){
+    var spec = controlSpec();
+    if(spec) send({type:'controls', items:spec});
+  }
+  function applyControl(id, value){
+    var C = window.__decentroControls;
+    if(!C || !C.items) return;
+    for(var i = 0; i < C.items.length; i++){
+      if(C.items[i].id !== id) continue;
+      try{ C.items[i].set && C.items[i].set(value); }catch(e){}
+      /* the flow may have moved on as a result — republish a beat later so the
+         bar reflects where it actually is, not where the click aimed */
+      setTimeout(publishControls, 220);
+      return;
+    }
+  }
+  /* A flow inside the hub hides its own top bar: the hub's bar replaces it. */
+  function hideOwnBar(){
+    var C = window.__decentroControls;
+    if(!C || !C.bar) return;
+    try{
+      document.querySelectorAll(C.bar).forEach(function(el){ el.style.display = 'none'; });
+    }catch(e){}
+  }
+
+  addEventListener('message', function(ev){
+    var d = ev.data;
+    if(!d || d.source !== 'decentro-hub') return;
+    if(d.type === 'fill'){
+      var n = fill();
+      /* some screens repaint on input and recreate fields empty */
+      setTimeout(function(){
+        var more = fill();
+        var total = (n < 0 || more < 0) ? -1 : n + (more > 0 ? more : 0);
+        send({type:'fill-result', n: total});
+      }, 260);
+      return;
+    }
+    if(d.type === 'control'){ applyControl(d.id, d.value); return; }
+    if(d.type === 'embed'){ hideOwnBar(); publishControls(); return; }
+    if(d.type === 'controls?'){ publishControls(); return; }
+  });
+
+  addEventListener('keydown', function(e){ if(e.key === 'Escape') send({type:'escape'}); });
+
+  /* report the visible screen and how much is left to fill, so the hub's
+     backend trace follows along and its Demo fill button knows to nudge */
+  var lastScreen = null, lastFill = -1;
+  function reportScreen(){
+    var el = document.querySelector('.screen.active,.screen.on,[class*=screen].active,section.active');
+    var id = el && el.id;
+    if(id && id !== lastScreen){ lastScreen = id; send({type:'screen', screen:id}); }
+    var n = fillable();
+    if(n !== lastFill){ lastFill = n; send({type:'fillable', n:n}); }
+  }
+  setInterval(reportScreen, 400);
+
+  function boot(){ send({type:'ready'}); reportScreen(); publishControls(); }
+  if(document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+
 </body>
 </html>

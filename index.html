@@ -171,9 +171,11 @@ footer{border-top:1px solid var(--border);padding-block:20px 28px;color:var(--fg
 footer p{margin:0}
 footer kbd{font-family:var(--mono);font-size:11px;background:var(--surface);border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--fg-muted)}
 
-/* ---------- viewer: flow on top, dock below it ----------
-   The dock is a row in the viewer's flex column, not an overlay, so it can never sit on
-   top of a flow's own buttons the way a floating control did. */
+/* ---------- viewer: control bar on top, flow below it ----------
+   The bar is the first row of the viewer's flex column, not an overlay, so it can never
+   sit on top of a flow's own buttons the way a floating control did. It sits at the top
+   because that is where a presenter's eye starts, and because a phone's own browser
+   chrome and gesture bar already own the bottom of the screen. */
 .viewer{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--surface)}
 .viewer[hidden]{display:none!important}
 .stage{position:relative;flex:1;min-height:0;overflow:hidden}
@@ -230,6 +232,9 @@ footer kbd{font-family:var(--mono);font-size:11px;background:var(--surface);bord
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .seg button svg{width:14px;height:14px}
 .seg[hidden]{display:none!important}
+.seg .lock{padding:0 9px;font-size:11px;font-weight:600;color:var(--c-dim);white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;height:28px}
+.seg .lock svg{width:12px;height:12px;opacity:.75}
 
 /* controls relayed up from the flow — the flow's own top bar is hidden while it
    runs in here, so this is the single place a presenter reaches for. */
@@ -258,13 +263,18 @@ footer kbd{font-family:var(--mono);font-size:11px;background:var(--surface);bord
 .xctl .xseg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .xctl .xsep{width:1px;height:18px;background:var(--c-line);flex:none;margin:0 2px}
 @media (max-width:720px){
+  /* no room for the group labels in the slim bar; in the opened menu there is,
+     and without them "Demo / Developer" and "Android / iOS" are just loose chips */
   .xctl .xlbl{display:none}
+  .dock.open .xctl .xlbl{display:inline;flex:1 0 100%;padding:4px 0 0}
 }
 
 .dock{
-  position:relative;flex:none;display:flex;align-items:center;gap:3px;flex-wrap:wrap;
-  background:var(--c-head);border-top:1px solid var(--c-line);color:var(--c-fg);
-  padding:5px max(10px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
+  /* z above the backend panel (58) and the toast (61): the phone sheet drops down
+     over the flow and must not slide behind either of them */
+  position:relative;z-index:62;flex:none;display:flex;align-items:center;gap:3px;flex-wrap:wrap;
+  background:var(--c-head);border-bottom:1px solid var(--c-line);color:var(--c-fg);
+  padding:calc(5px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 5px max(10px,env(safe-area-inset-left,0px));
 }
 .dock button{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
@@ -292,38 +302,52 @@ footer kbd{font-family:var(--mono);font-size:11px;background:var(--surface);bord
 .dock .fill.on::after{background:#fff}
 .dock .api-t[aria-pressed="true"]{background:var(--accent);color:#fff}
 .dock .spacer{flex:1 1 auto;min-width:0}
+/* The flow's name is a courtesy, not a control: it shrinks first and leaves
+   entirely before it can push the nav buttons onto a second row. */
 .dock .now{
-  min-width:0;font-size:11.5px;font-weight:600;color:var(--c-dim);
+  flex:0 1 auto;min-width:0;max-width:34ch;font-size:11.5px;font-weight:600;color:var(--c-dim);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;
 }
 .dock .now b{color:var(--c-fg);font-weight:700}
-.dock-rest{display:flex;align-items:center;gap:4px}
+@media (max-width:1100px){.dock .now{display:none}}
+.dock-rest{display:flex;align-items:center;gap:4px;flex:none}
 .dock .more{display:none}
 .dock .more svg{transition:transform .22s cubic-bezier(.2,.8,.3,1)}
 .dock .more[aria-expanded="true"] svg{transform:rotate(180deg)}
 
-/* Phone: the dock stays slim and the rest of the actions come up from it as a sheet. */
+/* Phone: the bar stays slim, and More opens the rest of it in place — the bar
+   simply grows and the flow below shrinks to suit. An absolutely positioned
+   sheet was the first attempt; it floated over the flow's own first screen and
+   had to out-stack the backend panel and the toast to stay visible. Reflow has
+   none of those failure modes, and the flow is never covered by its own controls. */
 @media (max-width:720px){
-  .dock{gap:2px;padding-top:6px}
+  .dock{gap:2px;padding-bottom:6px}
   .dock .now{display:none}
-  .dock button{padding:0 11px}
+  .dock button{padding:0 11px;height:34px}
   .dock .home .dlbl,.dock .fill .dlbl{display:none}
   .dock .more{display:inline-flex;margin-left:auto}
-  .dock-rest{
-    position:absolute;left:0;right:0;bottom:100%;flex-direction:column;align-items:stretch;gap:4px;
-    background:var(--c-head);border-top:1px solid var(--c-line);
-    padding:8px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));
-    transform:translateY(10px);opacity:0;visibility:hidden;
-    transition:transform .24s cubic-bezier(.2,.8,.3,1),opacity .2s,visibility .24s;
-    box-shadow:0 -18px 40px -24px rgba(0,0,0,.8);
+  /* everything past the two primary actions waits behind More */
+  .dock .dock-rest,.dock .xctl,.dock .seg{display:none}
+  .dock.open .dock-rest{
+    display:flex;flex:1 0 100%;order:12;flex-direction:column;align-items:stretch;gap:4px;
+    margin-top:6px;padding-top:7px;border-top:1px solid var(--c-line);
   }
-  .dock-rest.on{transform:none;opacity:1;visibility:visible}
-  .dock-rest button{width:100%;justify-content:flex-start;height:42px;padding:0 14px;font-size:13px}
-  .dock button{height:34px}
-  .dock-rest .dlbl{display:inline}
+  .dock.open .dock-rest button{width:100%;justify-content:flex-start;height:42px;padding:0 14px;font-size:13px}
+  .dock.open .dock-rest .dlbl{display:inline}
+  /* the flow's own controls get the width to wrap instead of scrolling blind */
+  .dock.open .xctl{display:flex;flex-wrap:wrap;overflow:visible;order:13;row-gap:5px}
+  .dock.open .xctl .xsep{display:none}
+  .dock.open .seg{display:flex;order:11;flex:1 0 100%;margin-top:6px}
+  .dock.open .seg button{flex:1}
+}
+/* Very narrow: the bar must still fit All demos + Demo fill + the chevron. */
+@media (max-width:380px){
+  .dock{gap:0}
+  .dock button{padding:0 9px}
 }
 .hudtoast{
-  position:absolute;z-index:61;left:50%;bottom:14px;transform:translateX(-50%) translateY(6px);
+  position:absolute;z-index:61;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%) translateY(6px);
   background:var(--fg);color:var(--bg);font-size:12px;font-weight:600;padding:7px 14px;border-radius:100px;
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;
 }
@@ -427,10 +451,10 @@ footer kbd{font-family:var(--mono);font-size:11px;background:var(--surface);bord
 <div class="wrap hero">
   <div class="eyebrow">Product demos · Business showcase</div>
   <h1>Every Decentro flow, one tap away.</h1>
-  <p>Sixteen clickable product demos — identity, payments, lending and cross-border — running live inside one app. Each one opens full screen, exactly as the customer sees it — or switch it into an iPad or iPhone frame without leaving the page.</p>
+  <p>Clickable product demos — identity, payments, lending, cross-border and the platform itself — running live inside one app. Every flow opens full screen with one control bar across the top: navigation, Demo fill, the device switch and the dev console.</p>
   <div class="stats">
-    <span class="stat"><b>16</b> flows</span>
-    <span class="stat"><b>4</b> product families</span>
+    <span class="stat"><b id="statFlows">—</b> flows</span>
+    <span class="stat"><b id="statFams">—</b> product families</span>
     <span class="stat"><b>₹</b> India-first · IST</span>
   </div>
 </div>
@@ -438,10 +462,34 @@ footer kbd{font-family:var(--mono);font-size:11px;background:var(--surface);bord
 <div class="wrap filters" id="filters"></div>
 <main class="wrap" id="list"></main>
 <footer class="wrap">
-  <p>Decentro Demo Hub · each flow is the real prototype, loaded live. Full / iPad / iPhone switches the device. <kbd>/</kbd> to search · <kbd>Esc</kbd> or Home to come back · <kbd>&lt;/&gt;</kbd> in the cluster shows the API calls behind each screen.</p>
+  <p>Decentro Demo Hub · each flow is the real prototype, loaded live. The control bar sits across the top of every flow: Desktop / Tablet / Mobile switches the device, Demo fill populates the screen, Dev console shows the API calls behind it. <kbd>/</kbd> to search · <kbd>Esc</kbd> or All demos to come back.</p>
 </footer>
 
 <section class="viewer" id="viewer" hidden aria-label="Demo viewer">
+  <nav class="dock" id="dock" aria-label="Demo controls" data-pos="top">
+    <button class="home" id="back" title="Back to all demos (Esc)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span class="dlbl">All demos</span>
+    </button>
+    <button class="fill" id="fillBtn" title="Demo fill — fill every empty field on this screen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 5.5h16"/><path d="M4 11h10"/><path d="M4 16.5h7"/><path d="m15.5 19 2.2 2.2L22 16.8"/></svg><span class="dlbl">Demo fill</span>
+    </button>
+    <div class="xctl" id="xctl" aria-label="Flow controls" hidden></div>
+    <span class="spacer"></span>
+    <div class="seg" id="viewSeg" role="group" aria-label="Device view" hidden>
+      <button data-view="full" aria-pressed="true" title="Desktop — the flow fills the window and answers to its width">Desktop</button>
+      <button data-view="ipad" aria-pressed="false" title="Tablet — iPad, 834 × 1112">Tablet</button>
+      <button data-view="iphone" aria-pressed="false" title="Mobile — iPhone, 393 × 852">Mobile</button>
+    </div>
+    <span class="seg" id="viewLock" hidden><span class="lock" id="viewLockTxt"></span></span>
+    <span class="now" id="dockNow"></span>
+    <div class="dock-rest" id="dockRest">
+      <button class="step" id="prev" aria-label="Previous flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M15 18l-6-6 6-6"/></svg><span class="dlbl">Previous flow</span></button>
+      <button class="step" id="next" aria-label="Next flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 6l6 6-6 6"/></svg><span class="dlbl">Next flow</span></button>
+      <button class="reload" id="restart" title="Restart this flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v5h-5"/></svg><span class="dlbl">Restart</span></button>
+      <button class="api-t" id="apiTog" title="Dev console — the API calls behind each screen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m8 6-5 6 5 6"/><path d="m16 6 5 6-5 6"/></svg><span class="dlbl">Dev console</span></button>
+    </div>
+    <button class="more" id="moreBtn" aria-expanded="false" aria-label="More controls" title="More controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m6 9 6 6 6-6"/></svg></button>
+  </nav>
   <div class="stage" id="stage">
     <div class="pwrap" id="pwrap">
       <div class="device" id="device">
@@ -480,29 +528,6 @@ footer kbd{font-family:var(--mono);font-size:11px;background:var(--surface);bord
     <div class="hudtoast" id="hudToast" role="status" aria-live="polite"></div>
   </div>
 
-  <nav class="dock" id="dock" aria-label="Demo controls">
-    <button class="home" id="back" title="Back to all demos (Esc)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span class="dlbl">All demos</span>
-    </button>
-    <button class="fill" id="fillBtn" title="Demo fill — fill every empty field on this screen">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 5.5h16"/><path d="M4 11h10"/><path d="M4 16.5h7"/><path d="m15.5 19 2.2 2.2L22 16.8"/></svg><span class="dlbl">Demo fill</span>
-    </button>
-    <div class="xctl" id="xctl" aria-label="Flow controls" hidden></div>
-    <span class="spacer"></span>
-    <div class="seg" id="viewSeg" role="group" aria-label="Device view" hidden>
-      <button data-view="full" aria-pressed="true" title="Full screen — the flow fills the window">Full</button>
-      <button data-view="ipad" aria-pressed="false" title="iPad — 834 × 1112">iPad</button>
-      <button data-view="iphone" aria-pressed="false" title="iPhone — 393 × 852">iPhone</button>
-    </div>
-    <span class="now" id="dockNow"></span>
-    <div class="dock-rest" id="dockRest">
-      <button class="step" id="prev" aria-label="Previous flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M15 18l-6-6 6-6"/></svg><span class="dlbl">Previous flow</span></button>
-      <button class="step" id="next" aria-label="Next flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 6l6 6-6 6"/></svg><span class="dlbl">Next flow</span></button>
-      <button class="reload" id="restart" title="Restart this flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v5h-5"/></svg><span class="dlbl">Restart</span></button>
-      <button class="api-t" id="apiTog" title="Backend: what the APIs are doing" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m8 6-5 6 5 6"/><path d="m16 6 5 6-5 6"/></svg><span class="dlbl">Backend</span></button>
-    </div>
-    <button class="more" id="moreBtn" aria-expanded="false" aria-label="More controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m6 15 6-6 6 6"/></svg></button>
-  </nav>
 </section>
 
 <script>
@@ -510,93 +535,126 @@ const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2749.67 538.2
 document.getElementById('mark').innerHTML = LOGO + '<span class="rule"></span><b>Demo Hub</b>';
 
 const GROUPS = [
-  {id:'identity',  label:'Identity & KYC'},
-  {id:'risk',      label:'Risk & Agreements'},
-  {id:'payments',  label:'Payments & Collections'},
-  {id:'crossborder',label:'Cross-border'}
+  {id:'identity',   label:'Identity & KYC'},
+  {id:'risk',       label:'Risk & Agreements'},
+  {id:'payments',   label:'Payments & Collections'},
+  {id:'crossborder',label:'Cross-border'},
+  {id:'platform',   label:'Platform & Comms'}
 ];
 
+/* dev: which device views make sense for this flow.
+   'any'     — the flow is responsive; Desktop / Tablet / Mobile all apply.
+   'mobile'  — a phone journey; it opens in the Mobile frame, the others stay available.
+   'desktop' — a presenter shell or an authoring tool that already draws its own
+               device inside it. Framing it again would nest two phones, so the
+               switch is hidden and the flow simply fills the stage. */
 const DEMOS = [
   {slug:'ovse-aadhaar-app', group:'identity', tag:'OVSE', surface:'Mobile app',
    name:'OVSE Aadhaar App', meta:'7 screens · 9 use cases',
    desc:'Offline Aadhaar verification at the counter. Pick the use case — airport, hotel, clinic, rentals — scan the customer’s Aadhaar QR and confirm identity on the spot.',
-   file:'ovse-aadhaar-app.html', view:'phone'},
+   file:'ovse-aadhaar-app.html', dev:'mobile'},
 
   {slug:'ovse-portal', group:'identity', tag:'OVSE', surface:'Operator web app',
    name:'OVSE Portal', meta:'6 screens · success / fail / expiry',
    desc:'Operator-assisted verification. The front-desk agent signs in once a day, enters the customer’s name, and the customer approves on their own Aadhaar app.',
-   file:'ovse-portal.html', view:'full'},
+   file:'ovse-portal.html', dev:'any'},
 
   {slug:'ovse-hospitality', group:'identity', tag:'OVSE', surface:'Front-desk console',
    name:'OVSE Hospitality', meta:'5 sections · Form C',
    desc:'The hotel front desk end to end: check-in queue, digital guest register, Form C filing for foreign guests, room keys and the PMS integration.',
-   file:'ovse-hospitality.html', view:'full'},
+   file:'ovse-hospitality.html', dev:'any'},
 
   {slug:'face-forensics', group:'identity', tag:'Farsight', surface:'Mobile journey + presenter',
    name:'Face Forensics', meta:'Presenter · outcome switcher',
    desc:'Passive image liveness and face match as the customer sees them, with a presenter panel to brand the journey and switch the outcome mid-pitch.',
-   file:'face-forensics.html', view:'full'},
+   file:'face-forensics.html', dev:'desktop'},
 
   {slug:'verification-sdk', group:'identity', tag:'Verification', surface:'In-app SDK',
    name:'Verification SDK', meta:'7 journeys · 20 outcomes',
    desc:'One SDK for all three verification services in-app — RPD, VerifyPay and VBA, alone or combined. Carries the ₹1 debit and its refund, and every failure the frontend has to handle: declines, masked details, velocity caps, timeouts, offline.',
-   file:'verification-sdk.html', view:'full'},
+   file:'verification-sdk.html', dev:'desktop'},
+
+  {slug:'verify-onboarding', group:'identity', tag:'Verification', surface:'Mobile journey + presenter',
+   name:'Onboarding + Account Verification', meta:'Customer / backstage / both',
+   desc:'Digital onboarding with account verification wired in, shown from three sides at once: what the customer taps, what the merchant’s backstage sees, and the developer inspector behind both.',
+   file:'verify-onboarding.html', dev:'desktop'},
+
+  {slug:'penny-pull', group:'identity', tag:'RPD', surface:'Desktop page + payer phone',
+   name:'Penny Pull (Reverse Penny Drop)', meta:'7 steps · Decfin / naked URI',
+   desc:'Bank account verification by a ₹1 pull the payer authorises. The desktop shows the QR, the payer’s phone scans and approves, and the callback brings the verified account holder back. Decentro-hosted and merchant-hosted links side by side.',
+   file:'penny-pull.html', dev:'desktop'},
 
   {slug:'onboarding-pan-first', group:'identity', tag:'Onboarding', surface:'Mobile-first',
    name:'PAN-First Onboarding', meta:'4 screens · DigiLocker OTP',
    desc:'Non-regulated onboarding starting from a mobile number: PAN first, DigiLocker OTP, review and confirm — plus the no-record-found path.',
-   file:'onboarding-pan-first.html', view:'full'},
+   file:'onboarding-pan-first.html', dev:'mobile'},
 
   {slug:'omniscore', group:'risk', tag:'Omniscore', surface:'Web',
    name:'Mobile Risk Scoring', meta:'3 screens · signal breakdown',
    desc:'Score a customer from nothing but their mobile number, then show the signals behind the score and the decision it recommends.',
-   file:'omniscore-risk-scoring.html', view:'full'},
+   file:'omniscore-risk-scoring.html', dev:'any'},
 
   {slug:'aadhaar-esign', group:'risk', tag:'e-Sign', surface:'Mobile journey',
    name:'Aadhaar e-Sign', meta:'10 screens · merchant → ESP → merchant',
    desc:'An NBFC loan agreement signed end to end — merchant page, Decentro as the ESP, mobile OTP, the Aadhaar e-Sign screens, and the hand-back to the merchant.',
-   file:'aadhaar-esign.html', view:'full'},
+   file:'aadhaar-esign.html', dev:'mobile'},
 
   {slug:'checkout-page', group:'payments', tag:'Checkout', surface:'Hosted page · web + mobile',
    name:'Checkout Page', meta:'2 steps · UPI · QR · Net Banking',
    desc:'The page the customer actually pays on — details, then payment. UPI, QR and Banking Connect are live; cards sit in the list as Coming soon.',
-   file:'checkout-page.html', view:'full'},
+   file:'checkout-page.html', dev:'any'},
 
   {slug:'upi-payment-link', group:'payments', tag:'Payment Link', surface:'Hosted link · web + mobile',
    name:'UPI Payment Link', meta:'5 screens · 7 outcomes · scannable QR',
    desc:'Create a link, share it on WhatsApp, and watch the payer settle it over UPI — app, UPI ID or a QR that really scans. Every outcome state is on the switcher.',
-   file:'upi-payment-link.html', view:'full'},
+   file:'upi-payment-link.html', dev:'any'},
 
   {slug:'checkout-builder', group:'payments', tag:'Checkout', surface:'Builder + live preview',
    name:'Checkout Builder', meta:'Drag, configure, open live',
    desc:'Assemble a hosted checkout on a canvas — brand header, payment options, custom fields, billing address — then open it live in web and mobile views.',
-   file:'checkout-builder.html', view:'full'},
+   file:'checkout-builder.html', dev:'desktop'},
 
   {slug:'netbanking', group:'payments', tag:'Banking Connect', surface:'Web + mobile',
    name:'Net Banking 2.0', meta:'3 surfaces · per-bank theming',
    desc:'QR-led net banking collection: the merchant page, the hand-off stage, and the payer’s own bank site themed per bank from a single screen.',
-   file:'netbanking-connect.html', view:'full'},
+   file:'netbanking-connect.html', dev:'any'},
 
   {slug:'autopay-lending', group:'payments', tag:'Autopay', surface:'Web',
    name:'UPI Autopay for Lending', meta:'4 screens · mandate + first debit',
    desc:'Mandate registration and the first collection in one chain, with the declined-mandate and insufficient-funds outcomes shown as they land.',
-   file:'autopay-lending.html', view:'full'},
+   file:'autopay-lending.html', dev:'any'},
+
+  {slug:'mf-sip', group:'payments', tag:'Autopay', surface:'Mobile journey',
+   name:'Mutual Fund SIP', meta:'Mandate-first · UPI Autopay',
+   desc:'Setting up a monthly SIP the mandate-first way: the UPI Autopay mandate is registered before a rupee moves, so there is no ₹1 penny drop in the journey at all.',
+   file:'mf-sip-autopay.html', dev:'desktop'},
 
   {slug:'ecollect-split', group:'payments', tag:'E-Collect', surface:'Web',
    name:'E-Collect with Splits', meta:'3 screens · split settlement',
    desc:'Configure a virtual collection account with a split rule, watch it provision, then see each collection split across beneficiaries as it arrives.',
-   file:'ecollect-split.html', view:'full'},
+   file:'ecollect-split.html', dev:'any'},
 
   {slug:'lrs-checkout', group:'crossborder', tag:'LRS', surface:'Mobile checkout · iFrame/SDK',
    name:'LRS Checkout', meta:'5 screens · 6 order states',
    desc:'The cross-border payer journey — details, bank, review, bank portal, status, with the six order states it can land in.',
-   file:'lrs-checkout.html'},
+   file:'lrs-checkout.html', dev:'mobile'},
 
   {slug:'overseas-investments', group:'crossborder', tag:'LRS', surface:'Web + mobile',
    name:'Overseas Investments', meta:'11 screens · fund + withdraw',
    desc:'Fund a US investing account and withdraw back again: checkout, the bank-linking walkthrough with OTP, and both money directions end to end.',
-   file:'overseas-investments.html', view:'full'}
+   file:'overseas-investments.html', dev:'any'},
+
+  {slug:'signup', group:'platform', tag:'Platform', surface:'Web',
+   name:'Decentro Signup', meta:'Signup → staging → production',
+   desc:'Decentro’s own front door: sign up on the website, land in staging, then the KYB application that takes a merchant into production.',
+   file:'decentro-signup.html', dev:'any'},
+
+  {slug:'payment-emails', group:'platform', tag:'Notifications', surface:'Email previewer',
+   name:'Payment Notification Emails', meta:'Every event · HTML + text + payload',
+   desc:'The transactional emails Decentro sends on a payment event, previewed per event and per recipient, with the HTML, the plain-text fallback and the token payload behind each one.',
+   file:'payment-emails.html', dev:'desktop'}
 ];
+
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -676,6 +734,93 @@ $('q').addEventListener('input', e => { query = e.target.value.trim(); renderLis
 const API_HOST = 'https://staging.api.decentro.tech';
 
 const TRACES = {
+/* ── Penny Pull (RPD) ── drafted from this flow's own developer console, which
+   Sachin wrote against the v3 RPD endpoints. Still badged DRAFT: the demo is the
+   source here, not a spec document. */
+'penny-pull': {seq:[
+  {m:'POST', p:'/v3/payments/rpd/intent', s:200, ms:386, t:'Create the validation link',
+   req:{reference_id:'RPD-DEMO-8F3C21', consumer_urn:'D583FBE445A448FE994DD9B9ED62E7C4', expiry_time:15, generate_qr:true},
+   res:{decentro_txn_id:'C28CF59D43EA45AAB57D0589505AB7E3', api_status:'SUCCESS', message:'Validation link created successfully', response_key:'success_validation_link_created', validation_link:'https://decpay.in/pay/link/nrpeljxzva'},
+   n:'expiry_time is in minutes. generate_qr returns the QR the desktop renders; add generate_psp_uri to get the per-app deep links the merchant-hosted (naked URI) variant needs.'},
+  {m:'NOTE', t:'The payer scans — nothing on the wire',
+   n:'The upi:// intent is handled entirely inside the payer’s own UPI app. Decentro sees nothing until the PIN is accepted.'},
+  {m:'GET', p:'/v3/payments/transaction/status?decentro_txn_id=C28CF59D…', s:200, ms:174, t:'Still in progress',
+   res:{transaction_status:'PENDING', message:'Transaction in progress'},
+   n:'Query params only. Poll this or wait for the callback — the callback is the better path, because status alone never returns payer identity.'},
+  {m:'GET', p:'/v3/payments/transaction/status?decentro_txn_id=C28CF59D…', s:200, ms:169, t:'₹1 pulled',
+   res:{transaction_status:'SUCCESS', transaction_status_description:'Payment successful', paid_amount:1.00}},
+  {m:'HOOK', t:'Status callback — the only source of payer identity',
+   res:{callback_attempt:1, callback_txn_id:'CB20261210000117', consumer_urn:'D583FBE445A448FE994DD9B9ED62E7C4', transaction_status:'SUCCESS', amount:1.00, paid_amount:1.00, decentro_txn_id:'C28CF59D43EA45AAB57D0589505AB7E3', reference_id:'RPD-DEMO-8F3C21', bank_reference_number:'434512789021', npci_txn_id:'ICI7f2b9c4e8a1d4f6b', collection_type:'Reverse Penny Drop', payer_name:'AMIT R KULKARNI', payer_vpa:'amitrk@okaxis', payee_vpa:'decfin.rpd@slc'},
+   n:'payer_account_number and payer_account_ifsc are documented but are NOT sent on a UPI intent — they belong to virtual-account collections, and only if the bank supplies them. payer_name arrives only when the partner bank provides it.'},
+  {m:'NOTE', t:'Failed and expired outcomes',
+   n:'A declined authorisation lands as transaction_status FAILED with error_key error_at_payer_psp and payer_name null. Past expiry_time the link returns EXPIRED with bank_reference_number null — on the naked-URI variant the merchant has to detect that dead intent and render the state itself.'}
+]},
+
+/* ── Onboarding + Account Verification ── DRAFT. The journey chains an onboarding
+   identity check into an account verification; confirm the exact routes and the
+   consent fields before this goes in front of a customer. */
+'verify-onboarding': {seq:[
+  {m:'NOTE', t:'Consent first',
+   n:'Nothing is called until the customer has given consent on the screen. The consent artefact, not the API call, is what an audit asks for.'},
+  {m:'POST', p:'/v3/kyc/public_registry/pan', s:200, ms:512, t:'Validate the PAN',
+   req:{reference_id:'ONB-20261210-0441', consent:true, consent_purpose:'Customer onboarding', pan:'ABCDE1234F'},
+   res:{api_status:'SUCCESS', message:'PAN details fetched', data:{status:'VALID', name:'RAKESH KUMAR SHARMA', pan_status:'ACTIVE'}}},
+  {m:'POST', p:'/v3/payments/account/verify', s:200, ms:1480, t:'Verify the bank account',
+   req:{reference_id:'ONB-20261210-0441-ACC', account_number:'50100412887201', ifsc:'HDFC0001205', name:'Rakesh Kumar Sharma'},
+   res:{api_status:'SUCCESS', data:{account_status:'VALID', beneficiary_name:'RAKESH K SHARMA', name_match_score:0.92, name_match_result:'PARTIAL'}},
+   n:'A partial name match is the common real-world case, not an edge case. Decide upfront what score the business accepts — the SDK surfaces the score, it does not decide for you.'},
+  {m:'HOOK', t:'Onboarding status callback',
+   res:{reference_id:'ONB-20261210-0441', status:'VERIFIED', verification:{identity:'PASS', account:'PASS', name_match:'PARTIAL'}, completed_at:'2026-12-10T11:41:06+05:30'}},
+  {m:'NOTE', t:'Backstage view',
+   n:'The backstage surface in this flow is the merchant dashboard reading the same callback — it is not a separate API.'}
+]},
+
+/* ── Mutual Fund SIP ── DRAFT, but built on the verified Autopay chain: the only
+   structural difference is that no ₹1 penny drop exists in this journey. */
+'mf-sip': {screens:{
+  'sc-merchant':[{m:'NOTE', t:'No call yet', n:'This journey is mandate-first. There is no RPD and no ₹1 debit anywhere in it — the mandate is registered before any money moves, so the account is proven by the payer’s own MPIN approval.'}],
+  'sc-mandate':[
+    {m:'POST', p:'/v3/payments/upi/autopay/mandate/link', s:200, ms:402, t:'Register the SIP mandate',
+     req:{reference_id:'SIP-20261210-7781', amount_rule:'MAX', amount:25000, default_amount:5000, frequency:'MONTHLY', start_date:'2026-12-15', end_date:'2031-12-15', is_first_txn_amount:false, purpose:'Mutual fund SIP'},
+     res:{decentro_txn_id:'3c71bd09-42fa-4d1b-9c66-8ee2f0a7b541', api_status:'SUCCESS', data:{mandate_status:'PENDING', decentro_mandate_id:'MND20261210004412'}},
+     n:'is_first_txn_amount is false here, unlike the lending flow: a SIP’s first instalment is a scheduled presentation on start_date, not a debit bundled into registration.'}],
+  'sc-registered':[
+    {m:'GET', p:'/v3/payments/upi/autopay/mandate/status?decentro_mandate_id=MND20261210004412', s:200, ms:191, t:'Payer approved with MPIN',
+     res:{api_status:'SUCCESS', data:{mandate_status:'ACTIVE', mandate_status_description:'Mandate approved by payer', decentro_mandate_id:'MND20261210004412'}},
+     n:'ACTIVE is the proof of approval. A decline surfaces here as REJECTED — the screen must not claim a registered SIP until this comes back ACTIVE.'}],
+  'sc-paid':[
+    {m:'GET', p:'/v3/payments/upi/autopay/presentation/status?presentation_sequence_id=PS20261215090114', s:200, ms:224, t:'First instalment collected',
+     res:{api_status:'SUCCESS', data:{presentation_detail:{status:'SUCCESS', status_description:'Debit successful', bank_reference_number:'HDFC1512260901141', npci_txn_id:'NPCI261215090114771'}}},
+     n:'Every instalment from the second onward needs a pre-debit notification at least 24h ahead. That is a collections job, not part of this journey.'}]
+}},
+
+/* ── Decentro Signup ── there is no public API behind this one: it is Decentro's
+   own platform. The notes say what happens on each step instead. */
+'signup': {seq:[
+  {m:'NOTE', t:'Signup — decentro.tech/signup',
+   n:'Creates the account and drops the user straight into staging. No KYB is required to reach staging keys, which is the whole point of the flow: a developer can call the sandbox the same day.'},
+  {m:'NOTE', t:'Staging keys',
+   n:'client_id and client_secret for staging are issued immediately. Production credentials are gated on the KYB application below.'},
+  {m:'NOTE', t:'KYB application',
+   n:'The same form the Application Manager renders in the dashboard — entity details, directors, documents, then review. It is the gate between staging and production, not a step in any customer-facing journey.'},
+  {m:'NOTE', t:'Production access',
+   n:'Granted per module. A merchant can be live on Collections and still pending on Payouts, so the dashboard shows status per product rather than one account-level flag.'}
+]},
+
+/* ── Payment Notification Emails ── DRAFT. These are templates, not endpoints;
+   the trace shows the event that triggers each one and the token payload it is
+   rendered from. */
+'payment-emails': {seq:[
+  {m:'HOOK', t:'The event that triggers the email',
+   res:{event:'payment.succeeded', decentro_txn_id:'C28CF59D43EA45AAB57D0589505AB7E3', reference_id:'ORD-20261210-5512', amount:2499.00, currency:'INR', payment_method:'UPI', payer_vpa:'rakesh.sharma@okhdfcbank', bank_reference_number:'434512789021', occurred_at:'2026-12-10T11:19:42+05:30'},
+   n:'One event can fan out to several recipients — payer, merchant, and an internal ops address — each with its own template. The previewer switches recipient without changing the payload.'},
+  {m:'NOTE', t:'Template tokens',
+   n:'Every template is rendered from the payload above; nothing is fetched at send time. That matters for deliverability — a failed lookup can never hold up a receipt.'},
+  {m:'NOTE', t:'Plain-text fallback',
+   n:'Each template ships an HTML and a text part. The text part is not optional: several Indian bank mail gateways strip HTML entirely.'},
+  {m:'NOTE', t:'Not configured here',
+   n:'The sending domain, SPF/DKIM and the suppression list sit in the dashboard, not in this previewer.'}
+]},
 'autopay-lending': {v:1, screens:{
   'screen-input':[{m:'NOTE', t:'No call yet', n:'The repayment account comes from the lender’s own loan record (the disbursal account). That is what makes TPV possible on collect without a mobile-to-account lookup.'}],
   'screen-chain':[
@@ -953,15 +1098,19 @@ let current = null, currentQ = '';
    file in demos/, or flattened into the repo root. Rather than hard-code one and
    404 on the other, resolve it once at startup and keep a per-load fallback for
    the case where fetch is unavailable (file://). */
-let DEMO_DIR = 'demos/', demoDirProbed = false;
+let DEMO_DIR = '', demoDirProbed = false;
 
 function probeDemoDir(){
   if(demoDirProbed) return Promise.resolve(DEMO_DIR);
   demoDirProbed = true;
   const first = DEMOS[0] && DEMOS[0].file;
   if(!first) return Promise.resolve(DEMO_DIR);
-  return fetch('demos/' + first, {method:'HEAD'})
-    .then(r => { DEMO_DIR = r.ok ? 'demos/' : ''; return DEMO_DIR; })
+  /* Probe the FLAT path, not demos/: the published bundle is flat, so this
+     resolves with a 200 and leaves no 404 in the console of a demo being shown
+     to a room. A nested publish costs one 404 here and then works. */
+  DEMO_DIR = '';
+  return fetch(first, {method:'HEAD'})
+    .then(r => { DEMO_DIR = r.ok ? '' : 'demos/'; return DEMO_DIR; })
     .catch(() => DEMO_DIR);          /* file:// blocks fetch — the retry covers it */
 }
 
@@ -1003,6 +1152,12 @@ $('frame').addEventListener('load', () => {
       reachesFlow = true;
     }
   }catch(e){}
+  /* The flow's own top bar is redundant in here: ask it to stand down and hand up
+     its controls instead, so the presenter has one bar, not two. */
+  try{
+    const w = $('frame').contentWindow;
+    if(w) w.postMessage({source:'decentro-hub', type:'embed'}, '*');
+  }catch(e){}
   startWatch();
 });
 
@@ -1022,6 +1177,10 @@ function open(slug, q){
   fillable = 0; startFillWatch(); closeMore();
   $('dockNow').innerHTML = '<b>' + esc(d.name) + '</b> \u00b7 ' + esc(d.tag);
   clearXctl();
+  /* A phone journey opens in the phone the first time it is launched in a session;
+     after that the presenter's own choice stands. */
+  if(d.dev === 'mobile' && !userPickedView) view = 'iphone';
+  if(d.dev === 'any' && !userPickedView && view === 'iphone') view = 'full';
   applyView();
   $('back').focus();
 }
@@ -1060,9 +1219,18 @@ function deviceClass(){
 }
 let view = 'full';
 try{ const v = localStorage.getItem('dhub-view'); if(v && FRAMES.hasOwnProperty(v)) view = v; }catch(e){}
+/* A flow that draws its own device inside itself must not be framed again, and a
+   phone journey should open in the phone. Both come from the registry's dev field,
+   so the switch only offers what the flow can actually do. */
+function devMode(){ return (current && current.dev) || 'any'; }
+function viewFor(){
+  const m = devMode();
+  if(m === 'desktop') return 'full';
+  return view;
+}
 
 function fit(){
-  const f = FRAMES[view], dev = $('device');
+  const f = devMode() === 'desktop' ? null : FRAMES[viewFor()], dev = $('device');
   if(!f || deviceClass() !== 'desktop'){ dev.style.transform = ''; return; }
   const box = $('pwrap').getBoundingClientRect();
   const W = f.w + f.bz * 2, H = f.h + f.bz * 2;
@@ -1073,8 +1241,20 @@ function fit(){
 
 function applyView(){
   const isDesktop = deviceClass() === 'desktop';
-  $('viewSeg').hidden = !isDesktop;
-  const f = isDesktop ? FRAMES[view] : null;
+  const m = devMode();
+  const canSwitch = isDesktop && m !== 'desktop';
+  $('viewSeg').hidden = !canSwitch;
+  /* Say why the switch is gone rather than leaving a gap in the bar. */
+  const lk = $('viewLock');
+  if(lk){
+    const show = isDesktop && m === 'desktop';
+    lk.hidden = !show;
+    if(show) $('viewLockTxt').innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">'
+      + '<rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>'
+      + 'Draws its own device';
+  }
+  const f = canSwitch ? FRAMES[viewFor()] : null;
   const dev = $('device'), pw = $('pwrap');
   pw.classList.toggle('framed', !!f);
   dev.className = 'device' + (f ? ' framed ' + f.cls : '');
@@ -1091,12 +1271,13 @@ function applyView(){
     dev.style.setProperty('--dhb', f.hb + 'px');
   }
   $('viewSeg').querySelectorAll('button').forEach(b =>
-    b.setAttribute('aria-pressed', String(isDesktop && b.dataset.view === view)));
+    b.setAttribute('aria-pressed', String(canSwitch && b.dataset.view === viewFor())));
   fit();
 }
+let userPickedView = false;
 function setView(v){
   if(!FRAMES.hasOwnProperty(v)) return;
-  view = v;
+  view = v; userPickedView = true;
   try{ localStorage.setItem('dhub-view', v); }catch(e){}
   applyView();
 }
@@ -1296,6 +1477,9 @@ addEventListener('message', ev => {
   if(d.type === 'escape'){ if(current) close(); return; }
   if(d.type === 'fill-result' && pendingFill){ pendingFill(d.n); pendingFill = null; return; }
   if(d.type === 'controls'){ renderXctl(d.items || []); return; }
+  /* Over file:// the hub cannot count the flow's empty fields itself, so the flow
+     reports them and the Demo fill nudge works on both origins. */
+  if(d.type === 'fillable'){ setFillReady(d.n || 0); return; }
   if(d.type === 'screen'){
     const t = trace();
     if(t && t.screens && t.screens[d.screen] && d.screen !== lastScreen){
@@ -1396,9 +1580,13 @@ $('restart').addEventListener('click', () => { if(!current) return; stopFill(); 
 /* Demo fill readiness: the button lights up when this screen actually has empty fields,
    so the dock shows at a glance whether it is worth pressing. */
 let fillable = 0, fillPoll = null;
-function closeMore(){ $('dockRest').classList.remove('on'); $('moreBtn').setAttribute('aria-expanded','false'); }
+function closeMore(){
+  $('dockRest').classList.remove('on'); $('dock').classList.remove('open');
+  $('moreBtn').setAttribute('aria-expanded','false');
+}
 $('moreBtn').addEventListener('click', () => {
   const on = $('dockRest').classList.toggle('on');
+  $('dock').classList.toggle('open', on);
   $('moreBtn').setAttribute('aria-expanded', String(on));
 });
 $('stage').addEventListener('click', closeMore);
@@ -1417,15 +1605,20 @@ function countFillable(){
     });
   return n;
 }
+function setFillReady(n){
+  fillable = n;
+  $('fillBtn').classList.toggle('ready', n > 0);
+  $('fillBtn').title = n > 0
+    ? 'Demo fill \u2014 ' + n + (n === 1 ? ' empty field here' : ' empty fields here')
+    : 'Demo fill \u2014 nothing empty on this screen';
+}
 function startFillWatch(){
   clearInterval(fillPoll);
   fillPoll = setInterval(() => {
     if(!current || $('viewer').hidden) return;
-    fillable = countFillable();
-    $('fillBtn').classList.toggle('ready', fillable > 0);
-    $('fillBtn').title = fillable > 0
-      ? 'Demo fill \u2014 ' + fillable + (fillable === 1 ? ' empty field here' : ' empty fields here')
-      : 'Demo fill \u2014 nothing empty on this screen';
+    /* only poll when we can read the flow; otherwise its bridge reports instead */
+    let doc = null; try{ doc = $('frame').contentDocument; }catch(e){}
+    if(doc) setFillReady(countFillable());
   }, 500);
 }
 try{ if(localStorage.getItem('dhub-api') === '1') setApi(true); }catch(e){}
@@ -1440,6 +1633,8 @@ function onKey(e){
 }
 addEventListener('keydown', onKey);
 
+$('statFlows').textContent = DEMOS.length;
+$('statFams').textContent = GROUPS.filter(g => DEMOS.some(d => d.group === g.id)).length;
 renderFilters();
 renderList();
 const start = location.hash.slice(1);

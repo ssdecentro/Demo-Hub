@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Penny Pull (RPD) — UI Stream Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--border:#E2E8F0;--surface:#F1F5F9;--ink:#1C2024;--muted:#94A3B8;--subtle:#475569;--sub2:#5b6472;--brand:#096EF2;--brand-rgb:9,110,242}
+html,body{height:100%}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+.topnav{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--border);background:#fff;position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brandlogo{display:flex;align-items:center;color:#0B1220;flex:0 0 auto}
+.brandlogo svg{height:18px;width:auto;display:block}
+.brand .sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+.brand .ctx{font-size:12px;font-weight:600;color:var(--subtle);white-space:nowrap}
+.topnav-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.pillbtn{height:34px;padding:0 13px;border-radius:10px;background:var(--surface);color:var(--subtle);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.pillbtn:hover{background:#E8EEF5}
+.pillbtn.on{background:#000;color:#fff}
+@keyframes blink{50%{opacity:.25}}
+
+.layout{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 60px)}
+.rail{border-right:1px solid var(--border);padding:18px;display:flex;flex-direction:column;gap:14px;background:#fff}
+.block{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff}
+.block-h{background:var(--surface);padding:0 13px;height:40px;display:flex;align-items:center;justify-content:space-between}
+.block-h h3{font-size:11.5px;font-weight:700}
+.block-h .hint{font-size:10px;font-weight:600;color:var(--muted)}
+.block-b{padding:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--surface);padding:4px;border-radius:10px}
+.seg.three{grid-template-columns:1fr 1fr 1fr}
+.seg button{height:31px;border-radius:7px;font-size:11px;font-weight:600;color:var(--subtle);display:flex;align-items:center;justify-content:center}
+.seg button.on{background:#000;color:#fff}
+.seg button:not(.on):hover{background:#fff}
+.flowdesc{margin-top:10px;font-size:11px;line-height:17px;color:var(--subtle)}
+.flowdesc b{color:var(--ink);font-weight:600}
+.flowdesc code{font-size:10px;background:var(--surface);padding:1px 4px;border-radius:4px}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;align-items:flex-start;gap:9px;padding:8px 13px;border-left:3px solid transparent;font-size:11.5px;color:var(--subtle);cursor:pointer}
+.step:hover{background:#FAFBFC}
+.step.on{background:var(--surface);border-left-color:#000;color:var(--ink);font-weight:600}
+.step .n{width:17px;height:17px;border-radius:50%;background:var(--border);color:var(--subtle);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 17px;margin-top:1px}
+.step.on .n{background:#000;color:#fff}
+.step.done .n{background:#BEF264;color:#000}
+.step .tx .t{display:block;line-height:15px}
+.step .tx .s{display:block;font-size:9.5px;font-weight:500;color:var(--muted);line-height:13px;margin-top:1px}
+.navrow{display:flex;gap:7px}
+.btn{height:38px;border-radius:10px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1}
+.btn-primary{background:#000;color:#fff}
+.btn-primary:disabled{background:#E2E8F0;color:#94A3B8;cursor:not-allowed}
+.btn-outline{border:1px solid var(--border);background:#fff}
+.btn-outline:disabled{color:#CBD5E1;cursor:not-allowed}
+
+.stage{background:#F8FAFC;padding:26px 24px 34px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.scene{position:relative;width:812px;max-width:100%;padding-bottom:78px}
+.devlbl{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:9px}
+.desktop{width:100%;border-radius:12px;background:#fff;border:1px solid var(--border);box-shadow:0 18px 44px -24px rgba(15,23,42,.34);overflow:hidden}
+.winbar{height:36px;background:#F1F5F9;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 12px}
+.lights{display:flex;gap:6px}
+.lights i{width:10px;height:10px;border-radius:50%;display:block}
+.dtab{flex:1;height:24px;border-radius:7px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:0 9px;font-size:10px;color:var(--sub2);overflow:hidden;white-space:nowrap}
+.dtab .lock{color:#16A34A;display:flex;flex:0 0 auto}
+.dscreen{height:507px;overflow:hidden;position:relative}
+.dpage{width:1280px;height:800px;transform:scale(.634);transform-origin:top left;position:absolute;top:0;left:0}
+
+/* ───── Decentro payment surface (card + background from checkout-with-status) ───── */
+.dpage{font-family:'Montserrat',sans-serif;background:#f0f2f6;display:flex;align-items:center;justify-content:center;position:absolute;isolation:isolate}
+.dpage::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(148,158,182,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(148,158,182,.16) 1px,transparent 1px);
+  background-size:48px 48px;
+  -webkit-mask-image:radial-gradient(ellipse 85% 90% at 30% 30%,#000 35%,transparent 100%);
+  mask-image:radial-gradient(ellipse 85% 90% at 30% 30%,#000 35%,transparent 100%)}
+.dpage::after{content:"";position:absolute;z-index:0;pointer-events:none;width:760px;height:760px;right:-260px;top:-300px;
+  background:radial-gradient(closest-side,rgba(var(--brand-rgb),.08),transparent)}
+.blob{position:absolute;z-index:0;pointer-events:none;border-radius:50%}
+.blob.b1{width:620px;height:620px;left:-240px;bottom:-260px;background:radial-gradient(closest-side,rgba(var(--brand-rgb),.09),transparent)}
+.blob.b2{width:420px;height:420px;left:38%;top:-200px;background:radial-gradient(closest-side,rgba(var(--brand-rgb),.06),transparent)}
+
+.rcard{position:relative;z-index:2;width:496px;background:#fff;border-radius:20px;overflow:hidden;
+  box-shadow:0 8px 40px rgba(2,11,30,.10),0 1px 3px rgba(2,11,30,.06)}
+.rhead{height:68px;background:#0B0B0D;display:flex;align-items:center;justify-content:center}
+.rhead .mk{display:flex;align-items:center;gap:11px;color:#fff}
+.rhead .mk .sq{width:25px;height:25px;border-radius:6px;background:linear-gradient(145deg,#8ab6ff,#2563eb)}
+.rhead .mk .nm{font-size:19px;font-weight:600;letter-spacing:-.3px;line-height:1}
+.rhead .mk .tag{display:block;font-size:7.5px;font-weight:700;letter-spacing:1.5px;color:#9aa4b2;margin-top:4px}
+.rbody{padding:30px 28px 24px}
+.rsum{background:#EFF4FB;border-radius:11px;padding:15px 17px}
+.rsum .top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.rsum .mn{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.rsum .vpa{font-size:13px;color:var(--sub2);margin-top:3px}
+.rsum .amt{font-size:19px;font-weight:700;white-space:nowrap}
+.rsum .txn{border-top:1px solid #DCE6F5;margin-top:11px;padding-top:10px;font-size:12.5px;word-break:break-all;line-height:19px}
+.rsum .txn b{font-weight:700;margin-right:7px}
+.rscan{text-align:center;margin-top:22px}
+.rscan .t{font-size:15.5px;font-weight:700}
+.rscan .s{font-size:13px;color:var(--sub2);margin-top:5px}
+.rqr{width:224px;height:224px;margin:18px auto 0;padding:10px;background:#fff;border-radius:8px;transition:transform .16s,box-shadow .16s}
+.rqr.tap{cursor:pointer}
+.rqr.tap:hover{transform:scale(1.035);box-shadow:0 10px 30px -10px rgba(9,110,242,.45)}
+.rqr.tap:active{transform:scale(.99)}
+.rqr svg{width:100%;height:100%;display:block}
+.rexp{text-align:center;font-size:16.5px;font-weight:700;margin-top:19px}
+.rexp span{color:#DC2626}
+.rprog{margin-top:15px;background:#F1F3F7;border-radius:11px;padding:13px;text-align:center;font-size:13px;color:var(--sub2)}
+.rtrust{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:20px;font-size:11px;font-weight:600;color:#2F80ED}
+.rtrust svg{width:13px;height:13px;fill:#2F80ED}
+.rfoot{text-align:center;margin-top:11px}
+.rfoot .pb{font-size:5px;font-weight:700;letter-spacing:1.1px;color:#9aa4b2}
+.rfoot .dlogo{height:9px;width:auto;color:#0B1220;margin-top:3px}
+/* desktop result */
+.rres{text-align:center;padding:12px 0 2px}
+.rres .mark{width:118px;height:118px;margin:22px auto 6px;position:relative}
+.rres .mark svg{width:100%;height:100%;display:block}
+.rres .rtl{font-size:22px;font-weight:700;letter-spacing:-.3px;margin-top:10px}
+.rres .rsb{font-size:14px;color:var(--sub2);margin-top:11px;line-height:23px}
+
+/* ───── phone: overlays the desktop, slides in ───── */
+.phone{position:absolute;right:26px;bottom:-34px;z-index:20;width:286px;height:548px;border-radius:38px;background:#0B1220;padding:9px;
+  box-shadow:0 34px 70px -22px rgba(15,23,42,.52),0 0 0 1px rgba(15,23,42,.1);
+  opacity:0;transform:translateY(46px) scale(.97);pointer-events:none;
+  transition:opacity .42s cubic-bezier(.2,.8,.3,1),transform .42s cubic-bezier(.2,.8,.3,1)}
+.phone.in{opacity:1;transform:none;pointer-events:auto}
+.pscreen{width:100%;height:100%;border-radius:32px;background:#fff;overflow:hidden;position:relative;font-family:'Montserrat',sans-serif}
+#pview{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+#pfx{position:absolute;inset:0;z-index:40;pointer-events:none}
+#pfx .payfx.is-on{pointer-events:auto}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:92px;height:22px;background:#0B1220;border-radius:0 0 14px 14px;z-index:30}
+.statusbar{height:38px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px 5px;font-size:10px;font-weight:600;flex:0 0 38px;position:relative;z-index:20}
+.statusbar .r{display:flex;gap:5px;align-items:center;opacity:.85}
+.bar{width:3px;border-radius:1px;background:currentColor}
+.view{flex:1;display:flex;flex-direction:column;overflow:hidden;animation:vfade .24s ease}
+@keyframes vfade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.appbar{height:46px;display:flex;align-items:center;gap:9px;padding:0 15px;border-bottom:1px solid var(--border);flex:0 0 46px}
+.appbar .nm{font-size:12.5px;font-weight:700;display:block;line-height:15px}
+.appbar .sub{font-size:9px;font-weight:500;color:var(--muted);display:block;line-height:12px}
+.mlogo{width:24px;height:24px;border-radius:7px;background:#111827;color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 24px}
+.pbody{flex:1;padding:14px 14px;overflow:hidden;display:flex;flex-direction:column}
+.ph1{font-size:16px;font-weight:700;line-height:22px;letter-spacing:-.2px}
+.pp{font-size:11px;line-height:17px;color:var(--subtle);margin-top:6px}
+.spacer{flex:1;min-height:8px}
+.cta{height:41px;border-radius:10px;background:var(--brand);color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:10px}
+.legal{font-size:9px;line-height:13px;color:var(--muted);text-align:center;margin-top:9px}
+/* scanner */
+.scan{flex:1;background:#0B1220;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.scan .hint{position:absolute;top:16px;left:0;right:0;text-align:center;color:#E2E8F0;font-size:11px;font-weight:600}
+.scan .frame{width:172px;height:172px;position:relative;background:#fff;border-radius:8px;padding:9px}
+.scan .frame svg{width:100%;height:100%;display:block}
+.scan .corner{position:absolute;width:24px;height:24px;border:3px solid #BEF264}
+.scan .c1{top:-8px;left:-8px;border-right:none;border-bottom:none;border-radius:6px 0 0 0}
+.scan .c2{top:-8px;right:-8px;border-left:none;border-bottom:none;border-radius:0 6px 0 0}
+.scan .c3{bottom:-8px;left:-8px;border-right:none;border-top:none;border-radius:0 0 0 6px}
+.scan .c4{bottom:-8px;right:-8px;border-left:none;border-top:none;border-radius:0 0 6px 0}
+.scan .laser{position:absolute;left:-8px;right:-8px;height:2px;background:#BEF264;box-shadow:0 0 12px 2px rgba(190,242,100,.7);animation:sweep 2s ease-in-out infinite}
+@keyframes sweep{0%,100%{top:-8px}50%{bottom:-8px;top:auto}}
+.scan .cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#94A3B8;font-size:10px}
+/* payment options — Demo Hub checkout pattern */
+.paycard{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;margin-top:12px}
+.paycard .ph{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid var(--border)}
+.paycard .ph .ic{width:26px;height:26px;border-radius:8px;background:#E6F0FE;color:var(--brand);display:flex;align-items:center;justify-content:center;flex:0 0 26px}
+.paycard .ph .t{font-size:12px;font-weight:700;flex:1}
+.paycard .ph .bdg{font-size:8px;font-weight:800;letter-spacing:.5px;padding:3px 7px;border-radius:100px;background:rgba(16,185,129,.14);color:#10B981}
+.paycard .pb{padding:10px 12px 11px}
+.upi-note{font-size:10px;color:var(--sub2);margin-bottom:8px}
+.upi-grid{display:grid;grid-template-columns:1fr;gap:5px}
+.upi-app{display:flex;align-items:center;gap:9px;border:1px solid var(--border);border-radius:10px;padding:6px 10px;cursor:pointer;transition:.13s;min-width:0}
+.upi-app:hover{border-color:var(--brand)}
+.upi-app.sel{border-color:var(--brand);box-shadow:0 0 0 2.5px rgba(9,110,242,.18)}
+.upi-app .ua-logo{width:22px;height:22px;min-width:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:800;color:#fff}
+.upi-app .ua-name{font-size:11px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upi-app .ua-radio{width:14px;height:14px;min-width:14px;border-radius:50%;border:1.7px solid var(--border)}
+.upi-app.sel .ua-radio{border-width:5px;border-color:var(--brand)}
+.upi-any .ua-logo{background:var(--brand)}
+/* UPI PIN */
+.upiapp{background:#0F172A;color:#fff}
+.upiapp .appbar{border-bottom-color:rgba(255,255,255,.1)}
+.upi-top{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 2px}
+.upi-av{width:46px;height:46px;border-radius:50%;background:#1E293B;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#93C5FD}
+.upi-to{font-size:10px;color:#94A3B8}
+.upi-nm{font-size:13px;font-weight:700;text-align:center}
+.upi-vpa{font-size:9.5px;color:#64748B;margin-top:1px}
+.upi-amt{font-size:30px;font-weight:700;letter-spacing:-1px;margin-top:6px;text-align:center}
+.upi-kind{font-size:8.5px;font-weight:700;letter-spacing:1.5px;color:#64748B;text-align:center;margin-top:2px}
+.pinwrap{text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center}
+.pindots{display:flex;gap:12px;justify-content:center;margin:16px 0 6px}
+.pindot{width:11px;height:11px;border-radius:50%;border:1.5px solid #475569;transition:background .12s,border-color .12s}
+.pindot.f{background:#fff;border-color:#fff}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding-top:6px}
+.kp{height:42px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:500;border-radius:9px}
+.kp:hover{background:rgba(255,255,255,.07)}
+.kp:active{background:rgba(255,255,255,.14)}
+/* phone receipt (PayFX lands here) */
+.prc{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 16px 16px}
+.prc .mk{width:72px;height:72px;margin:10px auto 12px;position:relative}
+.prc .mk svg{width:100%;height:100%;display:block}
+.prc h2{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.prc .amt{font-size:27px;font-weight:800;letter-spacing:-.8px;margin-top:2px}
+.prc .to{font-size:10px;color:var(--sub2)}
+.prc .msg{font-size:10.5px;line-height:16px;color:var(--sub2);margin-top:10px;max-width:220px}
+.prc .rows{width:100%;background:#fff;border-radius:12px;margin-top:14px;padding:4px 13px;
+  box-shadow:0 2px 12px -5px rgba(16,21,28,.16),0 0 0 1px rgba(23,26,31,.045)}
+.prc .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;font-size:9px;border-bottom:1px solid #EFF1F4}
+.prc .row:last-child{border-bottom:0}
+.prc .row span{color:var(--sub2);white-space:nowrap}
+.prc .row b{font-weight:700;text-align:right;white-space:nowrap;font-size:9px}
+.prc .pill{font-size:8.5px;font-weight:700;padding:2px 9px;border-radius:999px}
+.co-page{background:#fafafa;font-family:'Montserrat','Inter',sans-serif;color:#000;text-align:left}
+.co-h{height:40px;flex:none;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;font-weight:600}
+.co-h .x svg{width:11px;height:11px;stroke:#fff;stroke-width:3.2;stroke-linecap:round;display:block}
+.co-b{flex:1;padding:8px 12px 6px;display:flex;flex-direction:column;overflow:hidden}
+.cs{background:#eef7ff;border-radius:10px;padding:11px 13px 9px;flex:none}
+.cs-r{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cs-r b{display:block;font-size:11.5px;font-weight:600}
+.cs-r span{display:block;font-size:8.5px;margin-top:3px;font-weight:500;color:#3f4a5a}
+.cs-a{font-size:14px;font-weight:600;white-space:nowrap}
+.cs-l{height:1px;background:#dce8f5;margin:8px 0 8px}
+.cs-2{display:flex;justify-content:space-between;align-items:flex-end;font-size:8px;font-weight:500}
+.cs-2 b{display:block;font-weight:600;margin-bottom:1px}
+.cs-2 .r{text-align:right}
+.red{color:#e65c5c;font-weight:600}
+.co-sel{text-align:center;color:#1e3354;margin:9px 0 7px;flex:none}
+.co-sel b{display:block;font-size:11.5px;font-weight:600}
+.co-sel span{display:block;font-size:9.5px;font-weight:500;margin-top:1px}
+.op-r{display:flex;align-items:center;width:100%;height:40px;padding:0 11px;gap:11px;text-align:left;
+  background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(16,24,40,.05);flex:none;position:relative;transition:background .15s}
+.op-r + .op-r{margin-top:5px}
+.op-r:hover{background:#f2f8ff}
+.op-r.on{background:#d9e9ff}
+.op-r.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:#096EF2}
+.op-r img.ic{width:27px;height:27px;border-radius:50%;flex:none}
+.op-t{flex:1;font-size:11.5px;font-weight:600;color:#000;line-height:1.2}
+.chv{width:14px;height:14px;stroke:#000;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.co-cta{height:38px;width:100%;margin-top:9px;border-radius:10px;background:#000;color:#fff;font-size:12px;font-weight:600;flex:none}
+.co-cta:active{transform:scale(.99)}
+.co-f{display:flex;flex-direction:column;align-items:center;margin-top:auto;padding-top:7px;flex:none}
+.co-f .tr{display:flex;align-items:center;gap:5px;font-size:9px;font-weight:500;color:#00a4ff}
+.co-f .tr svg{width:11px;height:11px;fill:#0092ff}
+.co-f .pb{font-size:5px;font-weight:600;letter-spacing:.7px;color:#8a8a8a;margin-top:5px}
+.co-f .dl{height:9px;width:auto;color:#000;margin-top:2px;display:block}
+.mco{background:#fafafa}
+.mco-h{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e4e4e7;background:#fff;flex:0 0 auto}
+.mco-h b{font-size:13px;display:block;line-height:16px}
+.mco-h div span{font-size:10px;color:#71717a;display:block;line-height:13px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(140deg,#096EF2,#7c3aed);display:grid;place-items:center;flex:none;color:#fff;font-size:11px;font-weight:700}
+.mco-b{padding:13px 14px;display:flex;flex-direction:column;gap:8px;flex:1;overflow:hidden}
+.total{background:#09090b;color:#fff;border-radius:10px;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;flex:none}
+.total span{font-size:11px;color:#a1a1aa;font-weight:500}
+.total b{font-size:17px;font-weight:700}
+.mco .rt{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:9px 11px;width:100%;text-align:left;transition:.13s;flex:none}
+.mco .rt:hover{border-color:#096EF2}
+.mco .rt.on{border-color:#096EF2;box-shadow:0 0 0 2.5px rgba(9,110,242,.16)}
+.rd{width:16px;height:16px;border-radius:50%;border:2px solid #d4d4d8;flex:none;transition:.13s}
+.mco .rt.on .rd{border-width:5px;border-color:#096EF2}
+.ri{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff;font-size:9.5px;font-weight:800}
+.rtx{flex:1;min-width:0}
+.rtt{font-size:12px;font-weight:600;display:block;line-height:15px}
+.rtd{font-size:10px;color:#71717a;display:block;line-height:13px;margin-top:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid transparent;transition:.15s}
+.btn-primary{background:#09090b;color:#fafafa}
+.btn-primary:active{transform:scale(.985)}
+.btn-block{width:100%;margin-top:auto}
+.rdet{margin-top:22px}
+.rdet-top{text-align:center;padding-bottom:14px;border-bottom:1px solid #eef1f6}
+.rdet-badge{display:inline-flex;align-items:center;gap:6px;background:#DCFCE7;color:#166534;border:1px solid #BBF7D0;
+  border-radius:100px;padding:4px 12px;font-size:11px;font-weight:700;letter-spacing:.2px}
+.rdet-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pill-dot,#2FC97A)}
+.rdet-h{font-size:19px;font-weight:700;letter-spacing:-.2px;margin-top:11px}
+.rdet-s{font-size:12.5px;color:var(--sub2);margin-top:5px}
+.rdet-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #f4f6fa;font-size:13px}
+.rdet-row:last-child{border-bottom:0}
+.rdet-k{color:var(--sub2);font-weight:500;flex:none}
+.rdet-v{font-weight:700;text-align:right;word-break:break-word}
+.rx-unused{position:relative;z-index:2;width:1120px;display:grid;grid-template-columns:1fr 1fr;gap:0;
+  background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 44px rgba(2,11,30,.13),0 1px 3px rgba(2,11,30,.06)}
+.rx-l{padding:30px 32px 26px}
+.rx-hd{padding-bottom:16px;border-bottom:1px solid #e8edf5;margin-bottom:6px}
+.rx-t{font-size:21px;font-weight:700;letter-spacing:-.3px}
+.rx-s{font-size:13px;color:var(--sub2);margin-top:6px}
+.rx-row{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid #f1f4f9}
+.rx-k{font-size:13px;color:var(--sub2);font-weight:500}
+.rx-k code{display:block;font-family:'SFMono-Regular',ui-monospace,Menlo,monospace;font-size:10.5px;color:#9aa4b2;margin-top:3px}
+.rx-v{font-size:14px;font-weight:700;text-align:right;word-break:break-word}
+.rx-note{margin-top:18px;background:#F4F7FB;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;font-size:11.5px;line-height:18px;color:var(--sub2)}
+.rx-note b{color:var(--ink);font-family:'SFMono-Regular',ui-monospace,Menlo,monospace;font-weight:700}
+.rx-r{background:#0B1220;padding:22px 24px;display:flex;flex-direction:column}
+.rx-rh{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:700;color:#cbd5e1;letter-spacing:.3px;margin-bottom:14px;font-family:'SFMono-Regular',ui-monospace,Menlo,monospace}
+.rx-rh .dot{width:7px;height:7px;border-radius:50%;background:#10B981;flex:none}
+.rx-r pre{font-family:'SFMono-Regular',ui-monospace,Menlo,monospace;font-size:11.5px;line-height:19px;color:#CBD5E1;white-space:pre-wrap;word-break:break-word;flex:1}
+.rx-ack{margin-top:14px;font-size:11px;color:#64748B;line-height:17px}
+.rx-ack b{color:#BEF264;font-family:'SFMono-Regular',ui-monospace,Menlo,monospace}
+.ck{color:#F0ABFC}.str{color:#A5D6FF}.num{color:#FDBA74}.cm{color:#64748B}.mth{color:#BEF264;font-weight:700}
+/* dev console */
+.devpanel{width:812px;max-width:100%;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;display:none}
+.devpanel.on{display:block}
+.dp-h{height:40px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 13px;font-size:11.5px;font-weight:700}
+.dp-h .ctx{font-size:10px;font-weight:600;color:var(--muted)}
+.dp-b{display:grid;grid-template-columns:1fr 1fr}
+.dp-c{background:#0B1220;padding:13px 15px;min-width:0}
+.dp-c+.dp-c{border-left:1px solid #1e293b}
+.dp-lbl{font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#64748B;margin-bottom:8px}
+.dp-c pre{font-family:'SFMono-Regular',ui-monospace,Menlo,monospace;font-size:10.5px;line-height:17px;color:#CBD5E1;white-space:pre-wrap;word-break:break-word;max-height:230px;overflow:auto}
+@media (max-width:760px){.dp-b{grid-template-columns:1fr}.dp-c+.dp-c{border-left:0;border-top:1px solid #1e293b}}
+.caption{max-width:812px;text-align:center;font-size:11.5px;line-height:18px;color:var(--subtle)}
+.caption b{color:var(--ink);font-weight:600}
+.caption code{font-size:10.5px;background:#fff;border:1px solid var(--border);padding:1px 5px;border-radius:4px}
+@media (max-width:1320px){.scene{width:700px}.dscreen{height:437px}.dpage{transform:scale(.547)}.phone{width:262px;height:536px;right:14px}}
+@media (max-width:1120px){.layout{grid-template-columns:1fr}.rail{border-right:none;border-bottom:1px solid var(--border)}}
+@media (max-width:760px){.topnav{padding:0 14px}.brand .sep,.brand .ctx{display:none}#playLbl,#recLbl{display:none}
+  .scene{width:100%}.dscreen{height:300px}.dpage{transform:scale(.375)}
+  .phone{position:static;width:276px;height:566px;margin:16px auto 0;transform:none;opacity:1}}
+
+</style>
+
+<style id="payfx-css">
+.payfx{
+  --payfx-ink:#171A1F;
+  --payfx-ink-soft:#4A525C;
+  /* ── BRAND COLOUR ────────────────────────────────────────────────────
+     Inherited from the host checkout. The Checkout Builder writes --brand,
+     the card maps it to --co-accent; we follow whichever exists. If your
+     build names it something else, add it to this chain or pass
+     { brand:'#RRGGBB' } to PayFX.create().                              */
+  --payfx-brand:var(--co-accent, var(--brand, #0092FF));
+  /* overall diameter of the animation. It deliberately does NOT fill the
+     host — a loader should sit at a comfortable size inside the card. */
+  --payfx-size:min(272px,46vmin);
+  /* The art does NOT fill the stage box: the viewBox is 600 units wide and
+     the outermost thing drawn (the orbit at r=148, plus the comet arcs'
+     stroke width and glow) measures ~r=209, so the visible circle is 0.70 of
+     the box. The caption is placed off THIS, not off the box — measured off
+     the box it floated ~80px clear of the orbit and read as a separate
+     element rather than part of one piece. */
+  --payfx-art:.70;
+  position:absolute; inset:0; z-index:60;
+  opacity:0; pointer-events:none; transition:opacity .34s cubic-bezier(.4,0,.2,1);
+}
+.payfx.is-on{opacity:1; pointer-events:auto}
+.payfx-scrim{position:absolute; inset:0; background:var(--payfx-scrim,rgba(248,248,248,.82))}
+.payfx-stage{position:absolute; left:50%; top:50%; width:var(--payfx-size); height:var(--payfx-size);
+  transform:translate(-50%,-50%); pointer-events:none}
+.payfx-svg{position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible}
+/* the caption is real HTML, so it picks up the host's own body type size */
+.payfx-cap{position:absolute; left:0; right:0; text-align:center; pointer-events:none;
+  top:calc(50% + (var(--payfx-size) * var(--payfx-art)) / 2 + 13px);
+  font-family:inherit; font-weight:600; letter-spacing:.01em;
+  font-size:var(--fs-body,15px); color:var(--co-pay-text,var(--payfx-ink,#1c2024)); opacity:0}
+.payfx-cap i{font-style:normal; animation:payfxDot 1.25s ease-in-out infinite}
+.payfx-cap i:nth-child(2){animation-delay:.16s}
+.payfx-cap i:nth-child(3){animation-delay:.32s}
+@keyframes payfxDot{0%,100%{opacity:.25}40%{opacity:1}}
+.payfx-l{transform-box:view-box; transform-origin:0px 0px; will-change:transform,opacity}
+.payfx-arc{fill:none; stroke:var(--payfx-brand); stroke-linecap:round; stroke-linejoin:round}
+.payfx-glyph{display:none}
+.payfx-glyph path{fill:none; stroke:#fff; stroke-width:26; stroke-linecap:round; stroke-linejoin:round}
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="brand">
+    <span class="brandlogo" id="brandLogo"></span>
+    <span class="sep"></span><span class="ctx">Penny Pull / Reverse Penny Drop — QR verification</span>
+  </div>
+  <div class="topnav-right">
+    <button class="pillbtn" id="devBtn">Dev console</button>
+    <button class="pillbtn" id="playBtn">
+      <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>
+      <span id="playLbl">Play walkthrough</span>
+    </button>
+  </div>
+</div>
+
+
+<div class="layout">
+  <aside class="rail">
+    <div class="block">
+      <div class="block-h"><h3>Link flow</h3><span class="hint">who hosts the page</span></div>
+      <div class="block-b">
+        <div class="seg" id="flowSeg">
+          <button data-flow="decfin" class="on">Decfin URI</button>
+          <button data-flow="naked">Naked URI</button>
+        </div>
+        <div class="flowdesc" id="flowDesc"></div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-h"><h3>Scenario</h3><span class="hint">outcome to demo</span></div>
+      <div class="block-b">
+        <div class="seg three" id="scenSeg">
+          <button data-scen="success" class="on">Success</button>
+          <button data-scen="failed">Failed auth</button>
+          <button data-scen="expired">Expired</button>
+        </div>
+      </div>
+    </div>
+    <div class="block" style="flex:1">
+      <div class="block-h"><h3>Steps</h3><span class="hint" id="stepCount"></span></div>
+      <div class="steps" id="stepList"></div>
+    </div>
+    <div class="navrow">
+      <button class="btn btn-outline" id="backBtn">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5"/></svg> Back
+      </button>
+      <button class="btn btn-primary" id="nextBtn">Next
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="scene">
+      <div class="desktop">
+        <div class="winbar">
+          <span class="lights"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></span>
+          <span class="dtab"><span class="lock"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7V5a4 4 0 118 0v2"/><rect x="3" y="7" width="10" height="7" rx="2"/></svg></span><span id="dtabUrl"></span></span>
+        </div>
+        <div class="dscreen" id="dscreen"></div>
+      </div>
+      <div class="phone" id="phone"><div class="notch"></div><div class="pscreen" id="pscreen"><div id="pview"></div><div id="pfx"></div></div></div>
+    </div>
+    <div class="devpanel" id="devPanel">
+      <div class="dp-h"><span>Developer console</span><span class="ctx" id="dpCtx"></span></div>
+      <div class="dp-b">
+        <div class="dp-c"><div class="dp-lbl">Request payload</div><pre id="dpReq"></pre></div>
+        <div class="dp-c"><div class="dp-lbl">API output</div><pre id="dpRes"></pre></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+
+
+<script id="payfx-js">
+(function(root){
+"use strict";
+var PAL={
+  success:{base:'#2FC97A',tint:'#DFF6EA',deep:'#1B8A52'},
+  pending:{base:'#F0A81A',tint:'#FDF0D9',deep:'#9A6A05'},
+  failure:{base:'#EB5547',tint:'#FCE6E3',deep:'#B5362B'},
+  expired:{base:'#5A6478',tint:'#EAECF2',deep:'#414A5C'}
+};
+/* the "D" of the Decentro monogram, in the logo's own 400x100 coordinates */
+var MONO='M39.79,28.86h-18.5v25.12h8.56V37.45h9.69c8.89,0,14.65,4.97,14.65,12.57s-5.76,12.57-14.65,12.57h-1.1v8.58h1.34'+
+         'c13.72,0,23.08-8.46,23.08-21.15S53.5,28.86,39.79,28.86z';
+var MK=3.4;                                   /* monogram scale into comp units */
+var SQ_X=(25.575-42.07)*MK, SQ_Y=(66.825-50.015)*MK;   /* where its blue square sits */
+var TILE=164, SQ_S=(8.59*MK)/TILE;            /* square -> tile scale ratio */
+
+var SQ_A0=224.4, SQ_R0=80.1;      /* the square's corner position, in polar */
+var SPIN_R=148, RING_R=132, COIN_R=98, GLYPH_S=.62;
+var INTRO=2000, TURN=1500, RDUR=2000, REVEAL=1000;
+
+var clamp=function(v,a,b){return v<a?a:(v>b?b:v);};
+var seg=function(t,a,b){return clamp((t-a)/(b-a),0,1);};
+var mix=function(a,b,t){return a+(b-a)*t;};
+function bez(x1,y1,x2,y2){
+  var A=function(a,b){return 1-3*b+3*a;},B=function(a,b){return 3*b-6*a;},C=function(a){return 3*a;};
+  var cal=function(t,a,b){return ((A(a,b)*t+B(a,b))*t+C(a))*t;};
+  var slo=function(t,a,b){return 3*A(a,b)*t*t+2*B(a,b)*t+C(a);};
+  return function(x){
+    if(x<=0)return 0; if(x>=1)return 1;
+    var t=x,i,e,d;
+    for(i=0;i<8;i++){e=cal(t,x1,x2)-x; if(Math.abs(e)<1e-5)break; d=slo(t,x1,x2); if(Math.abs(d)<1e-6)break; t-=e/d;}
+    return cal(t,y1,y2);
+  };
+}
+var E={std:bez(.42,0,.58,1), out:bez(.16,.6,.3,1), "in":bez(.6,0,.85,.6),
+       expo:bez(.19,1,.22,1), swift:bez(.4,0,.08,1), back:bez(.34,1.32,.5,1)};
+/* Orbital insertion: two gradual revolutions while the radius winds outward.
+   The angle is the integral of an angular velocity that starts at rest, rises
+   over a broad plateau and lands exactly on the loop rate (0.24 deg/ms), so
+   position AND speed are continuous at the hand-over — no stall, no snap.
+   Integrated once into a table at init, so any frame is a pure lookup. */
+var FT0=900, FT1=2000, FTT=FT1-FT0, SWEEP=720;
+var smoothstep=function(u){return u*u*(3-2*u);};
+var ATAB=(function(){
+  var f=new Float64Array(FTT+1), i, u, S=0;
+  for(i=0;i<=FTT;i++){u=i/FTT; f[i]=Math.pow(Math.sin(Math.PI*u),0.7);}
+  for(i=0;i<FTT;i++) S+=(f[i]+f[i+1])/2;
+  var A=(SWEEP-0.24*FTT*0.5)/S;                 /* solve for the exact sweep */
+  var tab=new Float64Array(FTT+1), acc=0;
+  for(i=0;i<FTT;i++){
+    u=(i+0.5)/FTT;
+    acc+=0.24*smoothstep(u)+A*(f[i]+f[i+1])/2;
+    tab[i+1]=acc;
+  }
+  return tab;
+})();
+var headA=function(t){
+  if(t<=FT0) return SQ_A0;
+  if(t>=FT1) return SQ_A0+ATAB[FTT]+0.24*(t-FT1);
+  var x=t-FT0, i0=x|0;
+  return SQ_A0+ATAB[i0]+(ATAB[i0+1]-ATAB[i0])*(x-i0);
+};
+var headR=function(t){
+  if(t<=FT0) return SQ_R0;
+  if(t>=FT1) return SPIN_R;
+  return mix(SQ_R0,SPIN_R,smoothstep((t-FT0)/FTT));
+};
+var lp=function(t,a,b,e){return (e||E.std)(seg(t,a,b));};
+function spring(t,k,c){
+  k=k||150; c=c||13;
+  var w=Math.sqrt(k), z=c/(2*Math.sqrt(k));
+  if(z<1){var wd=w*Math.sqrt(1-z*z);
+    return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+(z*w/wd)*Math.sin(wd*t));}
+  return 1-Math.exp(-w*t)*(1+w*t);
+}
+
+var ARC='M0 -'+SPIN_R+' A'+SPIN_R+' '+SPIN_R+' 0 1 1 0 '+SPIN_R+' A'+SPIN_R+' '+SPIN_R+' 0 1 1 0 -'+SPIN_R;
+var CIRC=2*Math.PI*SPIN_R, RINGC=2*Math.PI*RING_R;
+var COMET=[{f:.04,w:17,o:.07},{f:0,w:3,o:.22},{f:.11,w:5.5,o:.5},{f:.25,w:8.5,o:1}];
+/* Decentro as building blocks: the mark is revealed by a grid of modules that
+   stack up from the corner where its own blue square sits. */
+var GRID=6, SPAN=142, CELL=SPAN/GRID, BLK=[];
+(function(){
+  for(var r=0;r<GRID;r++) for(var c=0;c<GRID;c++){
+    BLK.push({cx:-SPAN/2+CELL*(c+0.5), cy:-SPAN/2+CELL*(r+0.5),
+              d:(c+(GRID-1-r))/((GRID-1)*2)});     /* stagger: builds from bottom-left */
+  }
+})();
+function blocksMarkup(){
+  var h='';
+  for(var i=0;i<BLK.length;i++)
+    h+='<g data-blk class="payfx-l"><rect x="'+(-CELL/2-0.6).toFixed(2)+'" y="'+(-CELL/2-0.6).toFixed(2)+
+       '" width="'+(CELL+1.2).toFixed(2)+'" height="'+(CELL+1.2).toFixed(2)+'" fill="#fff"/></g>';
+  return h;
+}
+var SPARK='M0 -13 Q2.2 -2.2 13 0 Q2.2 2.2 0 13 Q-2.2 2.2 -13 0 Q-2.2 -2.2 0 -13 Z';
+var NSPARK=9;
+
+/* ── the core field ──────────────────────────────────────────────────────
+   A scatter of squares filling the disc inside the orbit: random positions,
+   random sizes, each dissolving in and out on its own slow cycle so the
+   field never pulses as one. Density is even across the disc (r = R*sqrt(u),
+   not R*u, which would crowd the centre) and a mild rejection pass keeps
+   clumps apart. Everything is deterministic — a seeded PRNG, not
+   Math.random — so every run of the loader is identical.                   */
+var CFR=122, CNUM=78, COREMK='', CPH=[], CSP=[], CFO=[];
+(function(){
+  var seed=0x9E3779B9;
+  function rnd(){ seed^=seed<<13; seed^=seed>>>17; seed^=seed<<5; return (seed>>>0)/4294967296; }
+  var pts=[], tries, ok, k, x, y, r, a, sz, dx, dy, min;
+  for(k=0;k<CNUM;k++){
+    for(tries=0;tries<40;tries++){
+      sz=4.5+rnd()*13;
+      r=CFR*Math.sqrt(rnd()); a=rnd()*6.2831853;
+      x=Math.cos(a)*r; y=Math.sin(a)*r;
+      ok=true;
+      for(var q=0;q<pts.length;q++){
+        dx=x-pts[q][0]; dy=y-pts[q][1];
+        min=(sz+pts[q][2])/2+3.2;
+        if(dx*dx+dy*dy < min*min){ ok=false; break; }
+      }
+      if(ok) break;
+    }
+    pts.push([x,y,sz]);
+    CPH.push(rnd()*6.2831853);                 /* its own point in the cycle */
+    CSP.push(0.55+rnd()*0.95);                 /* its own speed              */
+    CFO.push(1-0.42*(r/CFR)*(r/CFR));          /* dimmer out at the rim, so
+                                                  the field dissolves into
+                                                  the background rather than
+                                                  ending on a hard edge      */
+    COREMK+='<rect data-blkc x="'+(x-sz/2).toFixed(2)+'" y="'+(y-sz/2).toFixed(2)+
+            '" width="'+sz.toFixed(2)+'" height="'+sz.toFixed(2)+
+            '" rx="'+(sz*0.22).toFixed(2)+'" fill="var(--payfx-brand)" opacity="0"/>';
+  }
+})();
+
+function svgMarkup(uid){
+  var g='';
+  COMET.forEach(function(p){g+='<path class="payfx-arc" d="'+ARC+'" style="stroke-width:'+p.w+';stroke-opacity:'+p.o+'"/>';});
+  var sp='';
+  for(var i=0;i<NSPARK;i++) sp+='<g class="payfx-l"><path d="'+SPARK+'" fill="currentColor"/></g>';
+  return ''+
+  '<svg class="payfx-svg" viewBox="-300 -300 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
+    '<defs>'+
+      '<radialGradient id="'+uid+'b" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="330">'+
+        '<stop offset="0" stop-color="var(--payfx-ink)" stop-opacity=".030"/>'+
+        '<stop offset=".55" stop-color="var(--payfx-ink)" stop-opacity=".015"/>'+
+        '<stop offset="1" stop-color="var(--payfx-ink)" stop-opacity="0"/>'+
+      '</radialGradient>'+
+      '<radialGradient id="'+uid+'a" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="360">'+
+        '<stop offset="0" stop-color="var(--payfx-st)" stop-opacity=".30"/>'+
+        '<stop offset="1" stop-color="var(--payfx-st)" stop-opacity="0"/>'+
+      '</radialGradient>'+
+      '<radialGradient id="'+uid+'v" gradientUnits="objectBoundingBox" cx=".5" cy=".5" r=".5">'+
+        '<stop offset="0" stop-color="#fff" stop-opacity="1"/>'+
+        '<stop offset=".87" stop-color="#fff" stop-opacity="1"/>'+
+        '<stop offset=".95" stop-color="#fff" stop-opacity=".7"/>'+
+        '<stop offset="1" stop-color="#fff" stop-opacity="0"/>'+
+      '</radialGradient>'+
+      '<mask id="'+uid+'m" maskUnits="userSpaceOnUse" x="-300" y="-300" width="600" height="600">'+
+        blocksMarkup()+
+      '</mask>'+
+      '<filter id="'+uid+'s" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>'+
+    '</defs>'+
+
+    '<g data-n="amb" class="payfx-l" opacity="0"><circle r="360" fill="url(#'+uid+'a)"/></g>'+
+    '<g data-n="bub" class="payfx-l" opacity="0"><g data-n="bubS" class="payfx-l">'+
+      '<circle r="330" fill="url(#'+uid+'b)"/></g></g>'+
+
+    /* the monogram: black "D" on light, blue square — brand lockup rules */
+    '<g data-n="monoG" class="payfx-l" opacity="0" mask="url(#'+uid+'m)"><g data-n="monoS" class="payfx-l">'+
+      '<path transform="scale('+MK+') translate(-42.07,-50.015)" fill="var(--payfx-ink)" d="'+MONO+'"/>'+
+    '</g></g>'+
+    '<g data-n="tileG" class="payfx-l" opacity="0">'+
+      '<rect x="-10.5" y="-10.5" width="21" height="21" rx="3" fill="var(--payfx-brand)"/>'+
+    '</g>'+
+
+    '<g data-n="trackG" class="payfx-l" opacity="0">'+
+      '<circle r="'+SPIN_R+'" fill="none" stroke="var(--payfx-brand)" stroke-opacity=".10" stroke-width="3"/>'+
+    '</g>'+
+    '<g data-n="spinG" class="payfx-l"><g data-n="spinS" class="payfx-l">'+
+      g+
+      '<circle data-n="bloom" cx="0" cy="'+(-SPIN_R)+'" r="15" fill="var(--payfx-brand)" opacity=".13" filter="url(#'+uid+'s)"/>'+
+    '</g></g>'+
+
+    '<g data-n="sqG" class="payfx-l" opacity="0"><g data-n="sqS" class="payfx-l">'+
+      '<g data-n="core" class="payfx-l">'+COREMK+'</g>'+
+    '</g></g>'+
+
+    '<g data-n="veilS" class="payfx-l" opacity=".48"><circle r="1000" fill="url(#'+uid+'v)"/></g>'+
+
+    '<g data-n="ringG" class="payfx-l" opacity="0"><g data-n="ringS" class="payfx-l">'+
+      '<circle data-n="ring" r="'+RING_R+'" fill="none" stroke="var(--payfx-st)" stroke-width="11" stroke-linecap="round" transform="rotate(-90)"/>'+
+    '</g></g>'+
+    '<g data-n="haloG" class="payfx-l" opacity="0"><circle r="'+RING_R+'" fill="none" stroke="var(--payfx-st)" stroke-width="2"/></g>'+
+    '<g data-n="sparks" class="payfx-l" opacity="0">'+sp+'</g>'+
+
+    '<g data-n="coinG" class="payfx-l" opacity="0"><g data-n="coinS" class="payfx-l">'+
+      '<circle r="'+COIN_R+'" fill="var(--payfx-st)"/>'+
+      '<g data-n="glyphS" class="payfx-l" transform="scale('+GLYPH_S+')">'+
+        '<g data-g="success" class="payfx-glyph"><path d="M-70 4 L-22 51 L76 -49"/></g>'+
+        '<g data-g="pending" class="payfx-glyph" data-pivot="1"><path style="stroke-width:15" d="M0 -74 A74 74 0 1 1 0 74 A74 74 0 1 1 0 -74"/><path style="stroke-width:19" d="M0 0 L0 -42"/><path style="stroke-width:19" d="M0 0 L30 20"/></g>'+
+        '<g data-g="failure" class="payfx-glyph"><path d="M0 0 L-52 -52"/><path d="M0 0 L52 52"/><path d="M0 0 L52 -52"/><path d="M0 0 L-52 52"/></g>'+
+        '<g data-g="expired" class="payfx-glyph"><path d="M0 -64 L0 12"/><path d="M0 52 L0 53"/></g>'+
+        '<circle data-n="pen" r="7" fill="#fff" opacity="0"/>'+
+      '</g>'+
+    '</g></g>'+
+
+  '</svg>';
+}
+
+function create(mount,opt){
+  opt=opt||{};
+  var uid='p'+Math.random().toString(36).slice(2,7);
+  var cap=opt.caption===undefined?'Processing Payment':opt.caption;
+  var rootEl=document.createElement('div');
+  rootEl.className='payfx';
+  if(opt.scrim) rootEl.style.setProperty('--payfx-scrim',opt.scrim);
+  if(opt.brand) rootEl.style.setProperty('--payfx-brand',opt.brand);
+  var blur=opt.blur===undefined?3:opt.blur;
+  rootEl.innerHTML='<div class="payfx-scrim" data-n="scrim"'+(blur?' style="backdrop-filter:blur('+blur+'px);-webkit-backdrop-filter:blur('+blur+'px)"':'')+'></div>'+
+    '<div class="payfx-stage">'+svgMarkup(uid)+'</div>'+
+    (cap===''?'':'<div class="payfx-cap" data-n="capG">'+cap+'<i>.</i><i>.</i><i>.</i></div>');
+  mount.appendChild(rootEl);
+
+  var N={}; [].forEach.call(rootEl.querySelectorAll('[data-n]'),function(el){N[el.getAttribute('data-n')]=el;});
+  var CP=[].slice.call(rootEl.querySelectorAll('.payfx-arc'));
+  var BL=[].slice.call(rootEl.querySelectorAll('[data-blk]'));
+  var CORE=[].slice.call(rootEl.querySelectorAll('[data-blkc]'));   /* the breathing field */
+  var SPK=[].slice.call(N.sparks.children);
+  var svg=rootEl.querySelector('.payfx-svg');
+
+  function T(el,x,y,sx,sy,r){
+    el.style.transform='translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) rotate('+(r||0).toFixed(3)+'deg) scale('+sx.toFixed(4)+','+sy.toFixed(4)+')';
+  }
+  var S=function(el,s){T(el,0,0,s,s,0);};
+  var O=function(el,v){el.style.opacity=v<=0?'0':(v>=1?'1':v.toFixed(3));};
+  function setComet(Tn){
+    for(var i=0;i<CP.length;i++){
+      var a=COMET[i].f*Tn;
+      CP[i].setAttribute('stroke-dasharray',((Tn-a)*CIRC).toFixed(1)+' '+CIRC.toFixed(1));
+      CP[i].setAttribute('stroke-dashoffset',(-a*CIRC).toFixed(1));
+    }
+    var th=Tn*2*Math.PI;
+    N.bloom.setAttribute('cx',(SPIN_R*Math.sin(th)).toFixed(1));
+    N.bloom.setAttribute('cy',(-SPIN_R*Math.cos(th)).toFixed(1));
+  }
+  /* one spark burst: n glints thrown out of (cx,cy), p is 0..1 through the burst */
+  function burst(cx,cy,p,r0,r1,sz,n,seed){
+    if(p<=0||p>=1){O(N.sparks,0); return;}
+    N.sparks.style.color=seed.col;
+    O(N.sparks,1);
+    var e=E.out(p);
+    for(var i=0;i<SPK.length;i++){
+      var on=i<n;
+      if(!on){SPK[i].style.opacity='0'; continue;}
+      var a=seed.a0+(i/n)*Math.PI*2, rad=mix(r0,r1,e)*(0.82+0.3*((i*37)%7)/7);
+      var s=sz*Math.sin(Math.PI*Math.min(1,p*1.25))*(0.55+0.45*((i*53)%5)/5);
+      SPK[i].style.opacity=(1-E.std(p)).toFixed(3);
+      T(SPK[i],cx+Math.cos(a)*rad,cy+Math.sin(a)*rad,Math.max(s,0.001),Math.max(s,0.001),a*57.3);
+    }
+  }
+
+  var st='success', GP=[], gOff={x:0,y:0}, raf=null, t0=0, R0=Infinity, manual=-1, revealed=false, playing=false;
+  var land=null, curT=0;
+  function setStatus(s){
+    st=s; var p=PAL[s]||PAL.success;
+    svg.style.setProperty('--payfx-st',p.base);
+    [].forEach.call(rootEl.querySelectorAll('[data-g]'),function(g){g.style.display='none';});
+    var g=rootEl.querySelector('[data-g="'+s+'"]'); g.style.display='block';
+    /* centre the mark's own bounding box on the disc centre, for every status */
+    g.removeAttribute('transform'); gOff={x:0,y:0};
+    try{
+      var bb=g.getBBox();
+      if(bb.width&&!g.hasAttribute('data-pivot')){
+        gOff={x:-(bb.x+bb.width/2), y:-(bb.y+bb.height/2)};
+        g.setAttribute('transform','translate('+gOff.x.toFixed(2)+','+gOff.y.toFixed(2)+')');
+      }
+    }catch(e){}
+    GP=[].slice.call(g.querySelectorAll('path')).map(function(p2){
+      var L=p2.getTotalLength(); p2.style.strokeDasharray=L+' '+L; p2.style.strokeDashoffset=L; return {el:p2,L:L};
+    });
+  }
+
+  function render(t){
+    curT=t;
+    var direct=(R0<=0), rt=(t>=R0)?(t-R0):-1;
+    var tv=(rt<0)?t:Math.max(R0,INTRO);
+    var u=tv>INTRO?(((tv-INTRO)%TURN)/TURN):0, br=0.5*(1-Math.cos(2*Math.PI*u));
+    var brand=getComputedStyle(rootEl).getPropertyValue('--payfx-brand')||'#0092FF';
+
+    O(N.amb, rt<0?0: lp(rt,60,420,E.out)*0.18*(1-lp(rt,560,980,E.std)));
+
+    var bOp=lp(tv,1000,1480,E.std), bS=0.5+0.5*lp(tv,1000,1700,E.out);
+    if(tv>INTRO) bS=1+0.012*br;
+    if(rt>=0) bOp*=1-lp(rt,0,400,E.std);
+    O(N.bub,bOp); S(N.bubS,bS);
+
+    /* the brand square: corner of the D -> orbit -> revolving head of the loader */
+    var sqA=headA(tv)*Math.PI/180, sqR=headR(tv);
+    var sqPop=clamp(spring(Math.max(tv-740,0)/1000,220,22),0,1.0001);
+    var sqZ=mix(1.39,1,smoothstep(seg(tv,FT0,FT1)))*(tv<FT0?sqPop:1);
+    var sqOp=lp(tv,772,860,E.std);
+    if(rt>=0){sqOp*=1-lp(rt,0,320,E.std); sqR*=1+0.18*lp(rt,0,340,E.out);}
+    O(N.tileG,direct?0:sqOp);
+    T(N.tileG, sqR*Math.sin(sqA), -sqR*Math.cos(sqA),
+       Math.max(sqZ,0.001), Math.max(sqZ,0.001), headA(tv)-SQ_A0);
+
+    if(rt<0&&!direct){
+      /* the mark assembles out of its own modules, then disassembles */
+      for(var bi=0;bi<BL.length;bi++){
+        var bk=BLK[bi];
+        var a0=120+bk.d*430, o0=870+(1-bk.d)*190;
+        var ip=E.expo(seg(t,a0,a0+340)), op2=E.expo(seg(t,o0,o0+300));
+        var bp=ip*(1-op2);
+        T(BL[bi],bk.cx,bk.cy+13*(1-ip),Math.max(bp,0.001),Math.max(bp,0.001),0);
+      }
+      O(N.monoG,lp(t,110,200,E.std));
+      T(N.monoS,0,0,1,1,0);
+    } else O(N.monoG,0);
+
+    /* 4 · the swoosh */
+    var trim=0.40*smoothstep(seg(tv,FT0,FT1-70));
+    var spOp=lp(tv,FT0,FT0+150,E.std), spS=headR(tv)/SPIN_R, spR=headA(tv)-trim*360;
+    if(rt>=0){
+      spOp*=1-lp(rt,40,320,E.std);
+      spR+=67.2*lp(rt,0,420,E.out);
+      trim=mix(0.40,0.64,lp(rt,0,300,E.out));
+      spS=mix(1,1.18,lp(rt,0,340,E.out));
+    } else if(tv>INTRO) trim=0.40+0.016*Math.sin(4*Math.PI*u);
+    O(N.trackG,direct?0:lp(tv,FT1-240,FT1+180,E.std)*(rt>=0?1-lp(rt,0,300,E.std):1));
+    setComet(trim);
+    O(N.spinG,direct?0:spOp); T(N.spinS,0,0,spS,spS,spR);
+    N.bloom.style.opacity=(0.11+0.07*br).toFixed(3);
+
+    /* the core: a field of squares breathing on a diagonal wave — the
+       loader's "work is happening" tell, built out of Decentro's own module */
+    var sq=1;
+    if(tv>INTRO) sq=1-0.07*br;
+    if(rt>=0) sq=mix(sq,0,lp(rt,0,240,E["in"]));
+    O(N.sqG, direct?0:(rt<0?lp(t,1620,1860,E.std):1)); S(N.sqS,Math.max(sq,0.001));
+    if(tv>INTRO){
+      /* each square runs its own sine at its own rate; squaring it holds most
+         of them near zero so individual squares surface and dissolve back
+         instead of the whole field breathing together. */
+      var cwt=(tv-INTRO)*0.0016, cwv, cfin=lp(tv,INTRO,INTRO+520,E.out);
+      for(var ci=0;ci<CORE.length;ci++){
+        cwv=Math.sin(cwt*CSP[ci]+CPH[ci]); cwv=cwv>0?cwv:0;
+        /* ^1.3 rather than ^2: enough of the field is lit at any moment for
+           the disc to read as covered, while each square still dissolves */
+        CORE[ci].style.opacity=(0.52*cwv*Math.sqrt(cwv)*CFO[ci]*cfin).toFixed(3);
+      }
+    } else {
+      for(var cj=0;cj<CORE.length;cj++){CORE[cj].style.opacity='0';}
+    }
+
+    S(N.veilS, rt<0?0.001:Math.max(0.001,lp(rt,500,1000,E.swift)));
+
+    if(!land) T(N.coinG,0,0,1,1,0);          /* never inherit a stale flight pose */
+    if(rt<0){O(N.ringG,0); O(N.coinG,0); O(N.haloG,0); O(N.pen,0);}
+    else{
+      O(N.ringG, lp(rt,80,290,E.out)*(1-lp(rt,700,960,E.std)));
+      var rS=rt<690 ? 0.46+0.54*spring((rt-80)/1000,215,17) : mix(1,1.2,lp(rt,690,960,E.out));
+      S(N.ringS,Math.max(rS,0.01));
+      N.ring.setAttribute('stroke-dasharray',(RINGC*lp(rt,70,460,E.out)).toFixed(1)+' '+RINGC.toFixed(1));
+      N.ring.style.strokeWidth=(11/Math.sqrt(Math.max(rS,.2))).toFixed(2);
+
+      O(N.coinG, lp(rt,250,340,E.std));
+      var cs=rt>260?spring((rt-260)/1000,180,16.5):0;
+      S(N.coinS,Math.max(cs,0.001));
+
+      var dn=GP.length, dEnd=980;
+      GP.forEach(function(p2,i){
+        p2.el.style.strokeDashoffset=(p2.L*(1-lp(rt,560+(i/dn)*170,dEnd,E.out))).toFixed(2);
+      });
+      var act=-1,pr=0;
+      if(dn===1){var q2=seg(rt,560,dEnd); if(q2>0&&q2<1){act=0;pr=E.out(q2);}}
+      if(act>=0){
+        var pt=GP[act].el.getPointAtLength(GP[act].L*pr);
+        N.pen.setAttribute('cx',(pt.x+gOff.x).toFixed(1)); N.pen.setAttribute('cy',(pt.y+gOff.y).toFixed(1));
+        O(N.pen,Math.min(1,pr*9)*(1-Math.max(0,(pr-.86)/.14))*0.9);
+      } else O(N.pen,0);
+      S(N.glyphS, GLYPH_S*(rt>980?1+0.05*Math.sin(Math.PI*seg(rt,980,1200)):1));
+
+      var hp=seg(rt,1140,1820);
+      O(N.haloG,(hp>0&&hp<1)?Math.sin(Math.PI*hp)*0.38:0);
+      S(N.haloG,mix(1,1.4,E.out(hp)));
+    }
+
+    /* sparks: one when the brand square lands, one when the status forms */
+    if(rt<0&&!direct&&t>780&&t<1200) burst(SQ_X,SQ_Y,seg(t,780,1200),12,74,0.85,6,{a0:-0.8,col:brand});
+    else if(rt>=820&&rt<1560) burst(0,0,seg(rt,820,1540),RING_R-40,RING_R+96,1,NSPARK,{a0:0.35,col:(PAL[st]||PAL.success).base});
+    else O(N.sparks,0);
+
+    if(land){
+      var q=seg(t-land.at,0,560), p=E.expo(q), f=1-lp(t-land.at,0,300,E.std);
+      var tb=land.el.getBoundingClientRect(), sb=svg.getBoundingClientRect();
+      var kk=Math.min(sb.width,sb.height)/600, lx=0, ly=0, ls=1;
+      if(kk&&tb.width){
+        lx=((tb.left+tb.width/2)-(sb.left+sb.width/2))/kk;
+        ly=((tb.top+tb.height/2)-(sb.top+sb.height/2))/kk;
+        ls=(tb.width/kk)/(COIN_R*2);
+      }
+      T(N.coinG,lx*p,ly*p,mix(1,ls,p),mix(1,ls,p),0);
+      O(N.coinG,1);
+      if(N.scrim) N.scrim.style.opacity=f.toFixed(3);
+      O(N.veilS,0.48*f); O(N.bub,0); O(N.haloG,0); O(N.sparks,0); O(N.amb,0);
+      if(N.capG) N.capG.style.opacity='0';
+      if(q>=1&&!land.done){land.done=true; if(land.cb) land.cb();}
+      return;
+    }
+
+    if(!revealed&&rt>=REVEAL){revealed=true; if(opt.onReveal) opt.onReveal(st);}
+
+    if(N.capG){
+      var cO,cY;
+      if(rt<0){cO=lp(t,1280,1680,E.std)*0.88; cY=mix(8,0,lp(t,1280,1680,E.expo));}
+      else{cO=direct?0:0.88*(1-lp(rt,0,220,E.std)); cY=-6*lp(rt,0,220,E["in"]);}
+      N.capG.style.opacity=cO.toFixed(3);
+      N.capG.style.transform='translateY('+cY.toFixed(1)+'px)';
+    }
+  }
+
+  function statics(done){
+    O(N.amb,0); O(N.monoG,0); O(N.tileG,0); O(N.trackG,0); O(N.sparks,0); O(N.pen,0); O(N.haloG,0);
+    if(!done){
+      O(N.bub,1); S(N.bubS,1); O(N.spinG,1); O(N.trackG,1); T(N.spinS,0,0,1,1,0); setComet(.4);
+      O(N.sqG,1); S(N.sqS,1); S(N.veilS,0.001); O(N.ringG,0); O(N.coinG,0);
+      if(N.capG){N.capG.style.opacity='.9'; N.capG.style.transform='none';}
+    }else{
+      O(N.bub,0); O(N.spinG,0); O(N.trackG,0); O(N.sqG,0); S(N.veilS,1); O(N.ringG,0);
+      T(N.coinG,0,0,1,1,0);
+      O(N.coinG,1); S(N.coinS,1); S(N.glyphS,GLYPH_S);
+      GP.forEach(function(p2){p2.el.style.strokeDashoffset=0;});
+      if(N.capG) N.capG.style.opacity='0';
+      if(!revealed){revealed=true; if(opt.onReveal) opt.onReveal(st);}
+    }
+  }
+  var RM=rootEl.ownerDocument.defaultView.matchMedia&&
+         rootEl.ownerDocument.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function frame(now){
+    var t=manual>=0?manual:(now-t0)*api.rate;
+    if(manual<0&&t>R0+RDUR+6400){t=R0+RDUR+6400; playing=false;}
+    render(Math.max(t,0));
+    if(api.onTick) api.onTick(Math.max(t,0));
+    raf=(playing&&manual<0)?requestAnimationFrame(frame):null;
+  }
+  function run(from){
+    if(raf)cancelAnimationFrame(raf);
+    manual=-1; playing=true; t0=performance.now()-(from||0)/api.rate;
+    raf=requestAnimationFrame(frame);
+  }
+
+  var api={
+    el:rootEl, rate:1, onTick:null,
+    start:function(){
+      revealed=false; land=null; setStatus(st); R0=Infinity;
+      T(N.coinG,0,0,1,1,0);
+      if(N.scrim) N.scrim.style.opacity='';
+      rootEl.classList.add('is-on');
+      if(RM){statics(false); return api;}
+      run(0); return api;
+    },
+    resolve:function(s){
+      setStatus(s); revealed=false;
+      if(RM){statics(true); return api;}
+      var t=(performance.now()-t0)*api.rate;
+      R0=INTRO+TURN*Math.ceil(Math.max(t-INTRO,1)/TURN);
+      if(!playing) run(t);
+      return api;
+    },
+    resolveNow:function(s){
+      setStatus(s); revealed=false; land=null; R0=0;
+      T(N.coinG,0,0,1,1,0);
+      if(N.scrim) N.scrim.style.opacity='';
+      rootEl.classList.add('is-on');
+      if(RM){statics(true); return api;}
+      run(0); return api;
+    },
+    /* The target is re-measured every frame, not captured once, so the page
+       (or the card) can scroll underneath while the icon is in flight and it
+       still lands exactly on the slot. */
+    landOn:function(target,cb){
+      if(!target){if(cb)cb(); return api;}
+      land={at:curT, done:false, cb:cb, el:target};
+      if(!playing) run(curT);
+      return api;
+    },
+    hide:function(instant){
+      /* keep the landed pose and the faded scrim while the overlay fades out —
+         resetting them here made the ring snap back to centre mid-fade.
+         hide(true) cuts instead of fading. Use it when the host is about to
+         resize or reflow the container: the overlay is absolutely positioned
+         inside it, so a reflow during the fade drags the landed disc with it
+         and you briefly see a second circle. */
+      if(instant){ rootEl.style.transition='none'; }
+      rootEl.classList.remove('is-on');
+      if(instant){ void rootEl.offsetWidth; rootEl.style.transition=''; }
+      playing=false; if(raf)cancelAnimationFrame(raf); raf=null;
+      return api;
+    },
+    destroy:function(){if(raf)cancelAnimationFrame(raf); rootEl.remove();},
+    seek:function(ms){if(land&&ms<land.at)land=null; playing=false; if(raf)cancelAnimationFrame(raf); raf=null; manual=ms; render(ms); manual=-1;},
+    pause:function(){playing=false; if(raf)cancelAnimationFrame(raf); raf=null;},
+    play:function(from){run(from||0);},
+    setResultAt:function(ms){R0=ms;},
+    timing:{intro:INTRO,turn:TURN,result:RDUR,reveal:REVEAL}
+  };
+  setStatus('success');
+  return api;
+}
+root.PayFX={create:create, palettes:PAL};
+})(window);
+</script>
+<script>
+var ICN = {"ic_phonepe": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAuCAIAAADY27xgAAAFkklEQVR4nM2YXWwUVRTH/3dmZ2e/umyXlVaQxdaGtDVobUJNsJiITdOEVORJgyFogj4YRKIvJCgvPogmGgkJ+oARAkFNFJuSIALRqAX5MBQNFigLyMbSIst2u98znZnrw7S77e69s9NSEv9Pzdy75/56z7nn3HMJpRT/Dzlm9zNKoerUMIhOoRugFIRAFCASCAJ1ioSQ+4yiG1A0qoxD1SeQeKiyA7KDyBIE20zEpoM0A+k8VTS7dgtySfDJRBTmAkU3kFaQH7+nkHI7idcJa6AKKIqGRHZu4poQ+F1wSVyHWaGk8jSrzglGUT6ZeOWZoFCKRJZOxuYcyyURvwvlR4ztvbEc7hMHgPw4Hcsx/n/GrqQVZJTK8RG7mYxejI1E4ol/M6lYjhqYv8i37Nm6xpWL7AD5ZHjlaTtTimInTvuP3vjp8z9v30gwR90+52OdDz/1YlNNfcDaTsBD5Cl5bRqKQRFLWx2p4cH4V+/2jVwbtV7DVEtXXdfrrdULfbwJAkHIV8zL01BSeWRVLsjP+/86svN3OxAFOZziKzs7GpbX8iZ4Zfgm3VQMW4NacfR8eLqcI9wUfP6NlnBTkPcrTdW/ePNE5NwIb0JWRWEriruSzNMcJ4uc/nbwu/d/K/nY2hHevHsVgGxS3b6mNzaU5q0nyeKmfatrG6qZo16Z+GSgsCuUgscRiyYPf3S2/Pv5E9E9W/sAePzOzbtXefxOHsq4ou9968dckr1AwRUTKIrGdc03753SOEmm71DEpAk3BTfuaOdZADB6K/3DZ+eZQ5RO5LACCtvE4KlbN/pvW6xRoGntCK/b1mYx81xPJJNQmEOqNgVF5aCc6bliYb2EpnNDc+eG5sa22tAixgHWVP3k15eYFsyyTyiluoFYmu2gbSsOlHtn7+DLFfm2r+mNXoqXfHxwaXDLwW7m/AVVRACgc+IkevEOM0qil0vXKBcziocH45nRPHO+TuEAYBhslrv/sM/n9ud6Mbk3Pbsu9Oy6AKDxydqt+7sA7Fh/9PIZbiIZvppoaGNkPN2AAMCg7OvM6FCKZ3HWyibZkUspBJOIKVs30hkql2JnF82gAgAHZ0WLrDVr8Ww6BAgACGHHSlXQPWvTPAVqvMzvgkAcAESBMDuaJS0LLIxGL8fDjcH2tQ3RgXhsKN2+tsEOSmhxFRvFbMl4XZM3INfUB25fTzBHj+0d2Lij3eN3bvzAKuVPVX1rrXse+5Itmg4SBS7N4511PLtmki2E4V1+ZS6opYttTRRAyGSjKkvsyrzypeZfvxzIjbFPYN+hSN+hiPl3Ia/w5AnIrasfYQ6ZzdHE4ZEd7G1xuh2dr7VYLGBfz2xYJskiBwVTURiNiakVLzTWPVFTcaUs5zpi6qHm0NPrH2UOicJENine4jIKTbP9gFQs98m63nScXT4Kau0Ih5uCx/YNlGAFar2bD3R7A+yA9buI2zkdBcCdFOWUI4wOp/dsOh67mbSmKVdNXeDVTzurQuwU5RAw3zfhjmkoORXJPPc6l0+pB9/55crJIfscy9c0dL/dJnsk3oR57mJDX9qSxdKUV5JM9R+5fvjjs7z7WEELlwZXb1nOLMIFSSKC3mKElqJoBuKZCm8umqL/cfzv/u+vXT0zXDIUWuJfsuyBls76pSsWWrMSgvneaQWX0TOrOkYz9p6iFH0kMqrmdUGAL+QOLfbb+ZXJUe0h0vSjzX7UyI/TsZxNs7NRtZc4y1IM96lH0ehYDnP+kioQBMr2owIKAN1AIgeNd/WduSQRAQ/h1bsKb3GUIqPSrGr3IZMnQuB1lj6ozAzFlEGRVpDjN/fWckvwubibMTMUU5qBjEIVzW4AEQKXRDwSHOwieA8oBakaVTSM69ANlBQKgcAhEkmE7AAzNucYpUQmkEAqvBBX1H+doG2oEqv50AAAAABJRU5ErkJggg==", "ic_gpay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAuCAIAAADY27xgAAAFT0lEQVR4nM2YW2gcVRjH/9/M7M5eJptNk2wbqZcUeomKSEWxL9YKXtAWMS+9WJ9Uqg8+iLbFB/GCD76oL4oU1KI+VPsQhNDWWjFtRbBiY6nWJIUSKk2xSSDZzO7MzvXzYTZ7mczM7qZZ8P+ynLPnfOc353zn+845xMz4f0haXjdmmA67LjkMxwUziCAKEAmCwHGRiNqM4rgwbDYsmE4ZKQxVliBLJMcgNM1ETS6Q7aJQYsNu1m5FiRgUmURhJVAcFwUDJeumXCoZp3Qc0UANUAwb89rK+DURMgkkYqELFoWillgzVwSjKkWmtNwKCjPmNV70zRVWIkaZBJZuseDVy+toEweAksV5PeD7A1AKBgy7vXHPsFE0/EP4UQIbtUMFA77QUIfiMgKnrk1a0OsctS7aFg0sIyP9cH1kaHL4ijoJYHUi9/jaR565Y7sipRt2dBlFkxW57MDVHeQyZtTWQAp28a3z71+c+8tXr0jp59bvGrx9e0MLROhVygmrirJQYr3FKPLauTeXclS0mtMHcoP33DcYbSQtkyLXoDBjuokpOT3uzCxwb4Ye3iQOXR3+dOyL6PY51X5sLvPEk2+sXnt3WBsi5DqoilKyOK834Dh8xjx+sez0PR18Y9WHanw0rPG6UuLdock1qg1AlQVl76vYvjuscVea4uIiSl7nkhXFcWnKfXuo5Ku0kmNa30csFv0cUu6Dz/7oMNzaSn5qF154PdC4t0blzWw2yv5HzwWQxvSB5OzepfX7rbNdXX4+OvYNTV8PNO6lfQGA48KN9JPT487fU8GJQNIGfDU75H+29E5knx+TN8z7/uKfhgONeOdAAYATyaEZOPpr6NZy5Ku1RYWs/Up5T6UevRZl12fHQ3Ej52T4ghkRb4yu72uLzyavZKi8lGLW/wGkZEJRXA+FQ48z0yqfuBDqR2bmrJ0cqxT7BO3l1ETVej7u7/DA1jBTiwvkhjXAsVGrGLI4LGh691BtzQHlz9pi6bdcXYf7H+LcLWED2S4LAKTwI+fkbChmKXuCpZlKcXNsdlv836rpG0ndhxKykz1JAiQARKGuEJYKHGnWzJ6srTmo1GUA7dSttUXe+SLCpwSAIJAAQAy/qySXLLenUu/XtZFtT+LKRjFfKRoTneZVpcrRu4Z27IngACB4cSXi1tTfE7B4lLpsKb9XigpZL6UnahtoP9ZNCe3ex+mOaBRRgFD+CaHZ+WA8tWRiDq77cl9qXCELQJ+gfZ79pbKBAWg/9znz1T5852betqMhB9FiDoo4IZwedz45ZdTVbFGCmwKO0zN/aAPPLWarlIL3DnH/xmgULweVUaKvXpem3I9PGbOLgS4CRe0/bCQG+cghTF6mtILd+xpyAOhWSBJqjk7TaoM767fnzOOjqmYnj2y+q68+3nsyla35TSMNB/ZJFNCj1JxXABQNLhiRnQBdy3918nynPfpK/wHfXyx05gdGrOS9raJkEuTt07rb4YzK0Sna07Wpse6Zd26zj9ZyLKz/zuwIjethkgR0K0uO2QB0EwulZk/acfWMpI4AcOV+M/u0K2Zb5QDQmaxe6P135tkCR6SklVVMxKp0NYr4I1g2tZy3q2WICJ3JupH8KJKAbKrtLEToSvmfogLielxEZ7K9KNkUxUR/ZehTj2FzXl/OvTVaAgVzRKEAcFzM67Cjj76tKCYim6KwfNfgLY4ZRZM1s9mHzDARIR1HWo7ywqbGcBkFA7q5TJpkDEoidDJaQ/FkuygabNjNOhAREjFKxSAFecZNoVRk2mzYsJyAu5xAkESKiZAlBPrmCqP45AEJ1OCFuKH+A94PXOTApBXoAAAAAElFTkSuQmCC", "ic_paytm": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAuCAIAAADY27xgAAAET0lEQVR4nM2YTWzcRBTH/zO2117b2W5JpGYpvbTJpQ0p7YGqpSrlAlHgAhWKOCRFqlIJIYh6gktPnHIKH6pyiJAquBRQ4BQJcQChqghxCESFSnQThETb3UITkuyH1157hoN3vbtee7PZeBP+p/F4xvPzvDdvZh7hnOP/IbGzbpzDcjhjxOFwGDgHIRAoBAJKeUwghHQZxWEwbW6WYTkVpDBUWYQsElkCbZuJtGkgmyFf4qbd7nc9KRJ0mQg0ChSHIW+iVN6RS8VjRIuhNdAWKKaN9WI0fk0IEgoUKdRgrVByJV60IsGoSZeJJm8HhXOsF3nVNyOWIpGEguYlFmy9DQNd4gBQKvMNI+D/A1DyJky7u3HPtFEw/UP4UQIbdUN5E77Q0IDCOAKnrkvaNBoctQGlYGI3dyTGUbBq49H6F0Vrt7fGolX7+RpKfldcxCfOUaiGLupVGVFHszblmaKC0u3V20KcV2KYh7JXJABg2XUoVnQomw4+e7S9z7nbPgXgMLCI7POXyV//3bjxd3lbvdxzoAjAaeJIL98bvzztPV5588LYhfNz1xc+/uRrAKkDj119Zzy9cm/m2vyliZHzZ4+PX54+MTww/t5br9wpul1evmOM9opX/zSHVPprkQEY6xPd2frgiDLW5z89OhwUAGuak1y+VP84c20eQKJHcx8zD9fmri9s5gqBjT2tlxkAlwOoWW1qJaC9w1wUHnqc+fHbj7zyiy+cmp15e/LiaFjjMz30y6MqgNM9wldH427l5AHJrTwWp9lTeljfqoFYWAP8vJR2C5ns6sTkdK5geK8eT/UBuHnrdja7FtofSIheodWB22acAhDDj5xvXPkQgK4pi0vLuYIxePjg6PNPu69OHh/QNeXuyv2Fb35qMUabEikoAEKC14+uKSeGB86dGZqdmXqQeQTg3NknXxo57b5N9fd+OvfupYkRD24nopSIAARKAm80g0eemH1/yi3fXbkP4PP572/euu01uPHFd+k/HmSyqxGguHGl+dbUoyu+mmefGR48fDBXMFwmj29xKZ15uKZrymuvPufrkpTauPxUJdDqMfufHPet6MVfllP9+1P9vS36Z7Krmey/AE4+NeBV/pBjh2LkkEzc8pBKE0Kt8rciA3BMbaAUKPp0UkHZLPG92pkBaDLR5eoeJLdcad2WIgGooQRcTHZHAq1Ek5rNtNjeoGixyhzUocik/QREVBIp4tUpaPBkXd5tlvr7cwNKfKu8Q7SShIbEgn/kpNpJ7qoDEYJ98YaR/CgiRVLtOgsh2K/6U1EB9ogJ2BfvLkpSJZLgrwxN9Zg23zCiv7dSEszRCgWAw7BuwG4++nYqSUBSDQ0ZW+TiOEfB4kWr3URmmAiBFoPWMli0NQbjyJswOr3cxyXoytbxcxu/azMUTG7a7ToQIVAkokoQgzxjRyieLJubNspOwF2OEogCkQTIIgJ9M2IUn1wgSnYaqf8DYu/IhZkN7FAAAAAASUVORK5CYII=", "ic_bhim": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAuCAIAAADY27xgAAAEHUlEQVR4nM2Yz28bRRTHv29217v2Ok74JUElThSkppceOAASqsQlzY0DokcQnHLpGZU/oOLCIT0Teo64IbUuOZG0UbmUoBIX4ST8SGiCWuHE8a/d7M7jsPba3qztnbWD+F48O+uZ/eybt/PmPWJm/D+kpxvGDNdnKcln+BLMIIImoBGE4IxGRGeM4ks4HjsncP020iBUU4epk2lAJGaihAvkSdRa7HhJ5w1lGcibpIlJoPgSNQetk7FcKpshO4PhQCNQHA+Hjcn4NREKFixj4IINQzluccOdCEZXeZNsUwWFGYcN7vjmhGUZVLBw+hOLX72jJs6IA0DrhI+aMe8fg1Jz4Hhnu+85HupO9BFRlNg/DRE1j9LR1BxEtoY+FMmINd0Q8d0vQ5qtp+U7pTvJx1abfY7ah1J3oByRSity7augubG3cWt9KflQyai73eeJ3hsNVxGksovKHq0tBYZZ/XX1oHqgZJiG2335LkpNxUUC0eZ3ANCqBob56a8NAEqGYUa9s3WJsKupvptxeb3NtLZ073ExaKsbhvtQUn69pZV2o1Xd3/g27FY1TLCHhSjqHNsPeq/mH39vZ3JBW9UwrteD4qZAedT3sHyz+sH0q+GlkmGCsC8A+BIyxfrs/BDp+LD8IJ1hgnOgAOCn4KjsYr8U6RvHMH6AIlPYpN9RQo1jGAFAsvKZmLfWY/tTG6azQFKVBLS5MuhWgbvTHbeOD6r7SSb0JAsAeoIzcB/Hk020qrG3bs9evvmsHLTtjL149ebLhVeSzKkL6ACI1HxF/nw3dkVvz17+ovJ70H7txfOLVxfz5lTCOYUgHYAmaHBGE6etGJ/9+o23b6XlACCClCx51oTgrPRbFOXGhXeLh3+m5gCgCYj2T3KanVMcl+bG5yDqJKqmkTQyy0fFXuwbl+aKf/8StOcuXLn23jVVDqCdHHVQdGomOzdRuN9bU9+8+X5xezXkuD7/uSpEBwUIw6GpxyQmMarsorIXcNDC8kP2x+fQRHs36W4pdmb0sPaxzZqihWU+d/H+zv0xOQDYmbYNukUN26SGy8PDEZfXQ45722sAPnrr40/e+TQ1hy6Q7Zigr76SN6naGsbCT0piYZnPXQTw4x8PP7tyfX52PjUHgN78OZozP6vxwJBU2SWrwNnp4Grrafn8S6+Pw2FoeN7uemgUxZP4p/5f1OeI8ILdVwKKRkJdYCanXkdT53guFy1FxQTljIbp7NmizOTI0KKdA0s9jsdHTfW8dZQExXMMQwHgSxw24aU5+sbL0DCTo0HxbkQtjhl1lxtu0kLmIBHBzsA2h3lhomdIRs1BwiB1WlkDeWugMdRQAnkSdYcdL6kDEcEyKGdAj/OMsVBCuR47Hk78mFxOEHSNDA2mjljfnDBKRAGQoBEV4pH6F6eHAYvtc/3wAAAAAElFTkSuQmCC", "ic_cred": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAuCAIAAADY27xgAAAEtklEQVR4nM2YPUwjRxTH/7Nre30Y2T6luSLGp2uTkCjSNQ4WBKVIdEiJaCyZAoiUk7gU3EmWAkXidClS0RzFSYErDomGEMknGkSIHNEgITBQ0JDz0XC5hNsFf+2yO5Ni7fXZ7JeNLeWvaTx+M/PbN29m3gxhjOH/IU97zRiDojFKicagUTAGQsBz4Ak4jvl4QkiXUTQKWWXyJRStimSFKnggeIjgBeeaibicIJWiUGGy6rZfQ34vegXCc51A0SgKMiqX1wqpGz4S8MEeyAFFViGWOhPXhCDoh99rOWF2KBcVVlI6glFXr0ACQisojEEssVpsdlh+Lwn6cXWJmc+eVEaXOABULplUNvl+E5SCDFnt7r4nqyjKzUM0o5gadUMFGU1bQwMKZTB1XZd0Xm4I1IbdtijDdD2d5F+cnOSvM2okEo1EbzdVUoaiwnqFWgCzmjTKTiVqWj6/9+V1OACkZtKmPb86p5RWAepeKViHyLkkxgYGV57/3h7H6L1Prf5iDEUFvQJgTBBjKLeym0mieHiwZ28TDIbe7//IsatSbY6qKK2u3sP93dGRYUezlcxGLD5kb8MYFA0+vo7SEgli8aFTidrb3Aq5OI4BAIoKH19bzErrp38HpR/7HACNgrqbn7XM6q0QZ1NsItRGeh7oAaC5jpPD/b1IX3Tu8YKVQTAUbgNFZ/AAoC59AgCI9N12jMR2UKiOwoh1ltq+HOP6bTFWi5VWJYni1p9/tNzMWiplHACP20VX1+H+bnsRaiUPBw4AIV05jUdHhg9yuy6NOY5wAHj3d5VWtJXdPJdEtyj6vtI2yfLS06aaJ/Nza5nVNrri9QniuZZpYvGh1Ex6emrys/jHW9lNAGuZ1bv9d37+6ceTly/a4CCktvELXldtgqHQ4cGe7ozUbHo7d/xuJDo6Mny3/87k2Gjsk8Ht3F/3HzyEmcNspF+Oqseh4CFlxTl4E8mJk5f56anJ5aWnqe9+iMWHFpd+3cpurj3/LZEc11OCrezm9LdfS+Kb1Eza5Wbo1x1hZHGvzs1TOD2LC4XDc/ML+s/t3LGe130x8tV27tgwW8/u6GMnkuNG/dz8QigctsriTiX6+qKaxtVRChVLlKP82TdT0wBi8aGVzIZeuZLZiA0MArj/4OF6dicxNgEgNjC4nt3RDRaerej5bGomfZQ/s+q8JLNmFMbY39aO0Z2RSI7rQPWPfvxLpC8KINIXbaC84h7T8k/NJc0oJdky0zaK4YzE2ITxrQbEdu74qntsSlmxQGGMvb5waFx3fl80FA6nZqvOP8qf6WvnvQ8+NMjsy78F+vbQzdd3leKs6PZ9bvnZ4vezjwghieTE8tJiMBhKzaR1rziKELwTaHgCMnlJUDS8Kbo9lSRRfDI/t7y0mEhOpGbTLlsRgps9xMs3Vpp6oHLJpLLLbtvRzQDx8c2Vlk89ssqksvm99TriCMJX/OGAAkCjEMtQ3ae+TvLyCPcQq/PO4S2OMRQVVlLcPmRaiRAEfAgIdqeuqzEoQ0GGm0PKVDe86PVbOqM1FF0qRVFmsuo2gAiB30t6vPCYRca1UAwpKpNVXGomdzmOwMMTLw/BA9PY7DBKk3Qgjji8EDvqP8SKDX23kjkEAAAAAElFTkSuQmCC"};
+var QR = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 49 49\" shape-rendering=\"crispEdges\"><path d=\"M0 0h7v1h-7zM9 0h4v1h-4zM14 0h1v1h-1zM17 0h1v1h-1zM19 0h1v1h-1zM24 0h6v1h-6zM32 0h3v1h-3zM36 0h2v1h-2zM40 0h1v1h-1zM42 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM12 1h2v1h-2zM15 1h1v1h-1zM18 1h7v1h-7zM28 1h1v1h-1zM30 1h3v1h-3zM34 1h1v1h-1zM36 1h5v1h-5zM42 1h1v1h-1zM48 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM13 2h3v1h-3zM18 2h2v1h-2zM22 2h1v1h-1zM24 2h2v1h-2zM30 2h1v1h-1zM32 2h2v1h-2zM35 2h1v1h-1zM39 2h2v1h-2zM42 2h1v1h-1zM44 2h3v1h-3zM48 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM14 3h2v1h-2zM21 3h3v1h-3zM26 3h1v1h-1zM28 3h1v1h-1zM30 3h1v1h-1zM34 3h4v1h-4zM39 3h1v1h-1zM42 3h1v1h-1zM44 3h3v1h-3zM48 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM11 4h1v1h-1zM13 4h2v1h-2zM16 4h1v1h-1zM18 4h9v1h-9zM29 4h2v1h-2zM35 4h1v1h-1zM37 4h1v1h-1zM42 4h1v1h-1zM44 4h3v1h-3zM48 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h2v1h-2zM14 5h4v1h-4zM20 5h3v1h-3zM26 5h2v1h-2zM31 5h1v1h-1zM33 5h2v1h-2zM37 5h2v1h-2zM42 5h1v1h-1zM48 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM40 6h1v1h-1zM42 6h7v1h-7zM8 7h1v1h-1zM10 7h2v1h-2zM14 7h1v1h-1zM18 7h3v1h-3zM22 7h1v1h-1zM26 7h4v1h-4zM32 7h1v1h-1zM40 7h1v1h-1zM0 8h1v1h-1zM2 8h5v1h-5zM11 8h1v1h-1zM13 8h4v1h-4zM18 8h3v1h-3zM22 8h5v1h-5zM29 8h3v1h-3zM35 8h2v1h-2zM40 8h1v1h-1zM42 8h5v1h-5zM2 9h3v1h-3zM8 9h1v1h-1zM10 9h2v1h-2zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h2v1h-2zM20 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM27 9h5v1h-5zM33 9h1v1h-1zM36 9h2v1h-2zM39 9h2v1h-2zM44 9h4v1h-4zM0 10h1v1h-1zM3 10h1v1h-1zM5 10h3v1h-3zM12 10h1v1h-1zM14 10h1v1h-1zM17 10h2v1h-2zM23 10h1v1h-1zM25 10h2v1h-2zM32 10h11v1h-11zM48 10h1v1h-1zM0 11h3v1h-3zM5 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM24 11h1v1h-1zM27 11h2v1h-2zM31 11h2v1h-2zM37 11h3v1h-3zM41 11h1v1h-1zM43 11h2v1h-2zM5 12h3v1h-3zM10 12h1v1h-1zM14 12h2v1h-2zM19 12h1v1h-1zM24 12h2v1h-2zM27 12h1v1h-1zM29 12h3v1h-3zM35 12h2v1h-2zM38 12h1v1h-1zM41 12h1v1h-1zM43 12h1v1h-1zM45 12h1v1h-1zM48 12h1v1h-1zM1 13h1v1h-1zM3 13h3v1h-3zM7 13h2v1h-2zM10 13h1v1h-1zM12 13h5v1h-5zM21 13h1v1h-1zM25 13h1v1h-1zM28 13h1v1h-1zM30 13h1v1h-1zM32 13h2v1h-2zM35 13h2v1h-2zM39 13h1v1h-1zM41 13h2v1h-2zM47 13h1v1h-1zM0 14h4v1h-4zM5 14h6v1h-6zM12 14h3v1h-3zM18 14h2v1h-2zM26 14h2v1h-2zM30 14h1v1h-1zM33 14h1v1h-1zM35 14h2v1h-2zM38 14h4v1h-4zM43 14h1v1h-1zM46 14h3v1h-3zM0 15h2v1h-2zM7 15h5v1h-5zM17 15h1v1h-1zM21 15h1v1h-1zM25 15h1v1h-1zM30 15h1v1h-1zM33 15h3v1h-3zM38 15h2v1h-2zM44 15h5v1h-5zM1 16h1v1h-1zM4 16h4v1h-4zM9 16h4v1h-4zM14 16h5v1h-5zM20 16h1v1h-1zM24 16h1v1h-1zM26 16h2v1h-2zM29 16h2v1h-2zM33 16h2v1h-2zM37 16h1v1h-1zM42 16h2v1h-2zM46 16h3v1h-3zM2 17h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h3v1h-3zM20 17h1v1h-1zM23 17h3v1h-3zM30 17h1v1h-1zM33 17h1v1h-1zM35 17h2v1h-2zM42 17h4v1h-4zM47 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM6 18h2v1h-2zM9 18h3v1h-3zM17 18h1v1h-1zM20 18h1v1h-1zM24 18h4v1h-4zM29 18h2v1h-2zM34 18h1v1h-1zM36 18h4v1h-4zM45 18h1v1h-1zM2 19h1v1h-1zM4 19h2v1h-2zM7 19h2v1h-2zM10 19h3v1h-3zM15 19h2v1h-2zM19 19h2v1h-2zM24 19h1v1h-1zM29 19h4v1h-4zM36 19h1v1h-1zM39 19h1v1h-1zM42 19h1v1h-1zM44 19h1v1h-1zM47 19h2v1h-2zM0 20h2v1h-2zM4 20h1v1h-1zM6 20h2v1h-2zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM19 20h7v1h-7zM27 20h1v1h-1zM30 20h5v1h-5zM36 20h1v1h-1zM40 20h1v1h-1zM45 20h2v1h-2zM48 20h1v1h-1zM1 21h2v1h-2zM13 21h5v1h-5zM19 21h1v1h-1zM21 21h1v1h-1zM23 21h2v1h-2zM27 21h5v1h-5zM35 21h3v1h-3zM39 21h1v1h-1zM42 21h4v1h-4zM48 21h1v1h-1zM1 22h1v1h-1zM3 22h6v1h-6zM14 22h1v1h-1zM16 22h11v1h-11zM28 22h1v1h-1zM30 22h1v1h-1zM33 22h2v1h-2zM36 22h1v1h-1zM38 22h1v1h-1zM40 22h6v1h-6zM47 22h2v1h-2zM0 23h1v1h-1zM3 23h2v1h-2zM8 23h1v1h-1zM10 23h1v1h-1zM14 23h2v1h-2zM21 23h2v1h-2zM26 23h3v1h-3zM32 23h1v1h-1zM35 23h1v1h-1zM39 23h2v1h-2zM44 23h1v1h-1zM47 23h2v1h-2zM0 24h3v1h-3zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h2v1h-2zM12 24h2v1h-2zM16 24h1v1h-1zM20 24h3v1h-3zM24 24h1v1h-1zM26 24h2v1h-2zM29 24h3v1h-3zM35 24h2v1h-2zM38 24h3v1h-3zM42 24h1v1h-1zM44 24h1v1h-1zM47 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM4 25h1v1h-1zM8 25h1v1h-1zM10 25h3v1h-3zM15 25h2v1h-2zM18 25h2v1h-2zM21 25h2v1h-2zM26 25h2v1h-2zM29 25h2v1h-2zM33 25h1v1h-1zM35 25h3v1h-3zM40 25h1v1h-1zM44 25h1v1h-1zM46 25h2v1h-2zM2 26h1v1h-1zM4 26h7v1h-7zM12 26h8v1h-8zM22 26h5v1h-5zM29 26h1v1h-1zM31 26h2v1h-2zM34 26h1v1h-1zM36 26h1v1h-1zM38 26h1v1h-1zM40 26h7v1h-7zM48 26h1v1h-1zM3 27h2v1h-2zM10 27h1v1h-1zM12 27h1v1h-1zM16 27h3v1h-3zM20 27h4v1h-4zM25 27h1v1h-1zM27 27h2v1h-2zM30 27h4v1h-4zM37 27h2v1h-2zM41 27h1v1h-1zM43 27h2v1h-2zM47 27h2v1h-2zM2 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM14 28h4v1h-4zM23 28h2v1h-2zM30 28h2v1h-2zM33 28h1v1h-1zM35 28h2v1h-2zM38 28h3v1h-3zM43 28h1v1h-1zM47 28h2v1h-2zM0 29h1v1h-1zM2 29h1v1h-1zM7 29h2v1h-2zM11 29h6v1h-6zM18 29h5v1h-5zM24 29h1v1h-1zM27 29h1v1h-1zM30 29h1v1h-1zM32 29h2v1h-2zM36 29h1v1h-1zM38 29h1v1h-1zM41 29h2v1h-2zM45 29h3v1h-3zM6 30h1v1h-1zM9 30h4v1h-4zM14 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h3v1h-3zM28 30h9v1h-9zM42 30h1v1h-1zM44 30h5v1h-5zM2 31h1v1h-1zM4 31h1v1h-1zM7 31h1v1h-1zM10 31h4v1h-4zM15 31h2v1h-2zM18 31h3v1h-3zM22 31h1v1h-1zM24 31h1v1h-1zM26 31h2v1h-2zM29 31h1v1h-1zM35 31h1v1h-1zM37 31h1v1h-1zM39 31h1v1h-1zM41 31h2v1h-2zM44 31h4v1h-4zM0 32h2v1h-2zM3 32h2v1h-2zM6 32h2v1h-2zM9 32h1v1h-1zM12 32h2v1h-2zM15 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM24 32h3v1h-3zM28 32h1v1h-1zM33 32h1v1h-1zM39 32h2v1h-2zM42 32h3v1h-3zM46 32h1v1h-1zM48 32h1v1h-1zM0 33h3v1h-3zM4 33h2v1h-2zM9 33h2v1h-2zM12 33h5v1h-5zM18 33h1v1h-1zM23 33h1v1h-1zM25 33h1v1h-1zM27 33h3v1h-3zM31 33h4v1h-4zM36 33h1v1h-1zM38 33h2v1h-2zM42 33h2v1h-2zM45 33h3v1h-3zM1 34h1v1h-1zM3 34h1v1h-1zM6 34h3v1h-3zM10 34h2v1h-2zM13 34h1v1h-1zM15 34h2v1h-2zM18 34h6v1h-6zM28 34h1v1h-1zM30 34h2v1h-2zM34 34h9v1h-9zM44 34h1v1h-1zM0 35h2v1h-2zM3 35h1v1h-1zM5 35h1v1h-1zM7 35h2v1h-2zM14 35h4v1h-4zM19 35h1v1h-1zM21 35h1v1h-1zM24 35h4v1h-4zM30 35h1v1h-1zM32 35h5v1h-5zM43 35h1v1h-1zM45 35h1v1h-1zM47 35h2v1h-2zM1 36h3v1h-3zM6 36h3v1h-3zM14 36h3v1h-3zM18 36h1v1h-1zM20 36h1v1h-1zM23 36h1v1h-1zM25 36h4v1h-4zM30 36h2v1h-2zM35 36h1v1h-1zM37 36h1v1h-1zM39 36h1v1h-1zM41 36h2v1h-2zM44 36h1v1h-1zM46 36h1v1h-1zM48 36h1v1h-1zM0 37h1v1h-1zM2 37h1v1h-1zM5 37h1v1h-1zM9 37h1v1h-1zM12 37h2v1h-2zM18 37h2v1h-2zM21 37h2v1h-2zM24 37h2v1h-2zM27 37h1v1h-1zM29 37h2v1h-2zM32 37h1v1h-1zM36 37h1v1h-1zM41 37h3v1h-3zM47 37h1v1h-1zM1 38h1v1h-1zM5 38h3v1h-3zM9 38h1v1h-1zM13 38h2v1h-2zM17 38h1v1h-1zM20 38h1v1h-1zM22 38h3v1h-3zM26 38h4v1h-4zM31 38h4v1h-4zM36 38h5v1h-5zM42 38h2v1h-2zM45 38h1v1h-1zM48 38h1v1h-1zM1 39h3v1h-3zM15 39h2v1h-2zM18 39h2v1h-2zM21 39h1v1h-1zM23 39h1v1h-1zM25 39h1v1h-1zM27 39h4v1h-4zM33 39h1v1h-1zM38 39h1v1h-1zM40 39h2v1h-2zM43 39h1v1h-1zM47 39h2v1h-2zM0 40h3v1h-3zM6 40h1v1h-1zM8 40h1v1h-1zM11 40h3v1h-3zM15 40h3v1h-3zM20 40h7v1h-7zM30 40h2v1h-2zM33 40h5v1h-5zM39 40h10v1h-10zM8 41h3v1h-3zM12 41h2v1h-2zM17 41h3v1h-3zM21 41h2v1h-2zM26 41h1v1h-1zM29 41h2v1h-2zM33 41h1v1h-1zM37 41h1v1h-1zM40 41h1v1h-1zM44 41h2v1h-2zM0 42h7v1h-7zM10 42h3v1h-3zM14 42h5v1h-5zM20 42h3v1h-3zM24 42h1v1h-1zM26 42h1v1h-1zM34 42h7v1h-7zM42 42h1v1h-1zM44 42h3v1h-3zM48 42h1v1h-1zM0 43h1v1h-1zM6 43h1v1h-1zM8 43h2v1h-2zM11 43h1v1h-1zM16 43h4v1h-4zM21 43h2v1h-2zM26 43h5v1h-5zM32 43h1v1h-1zM34 43h1v1h-1zM38 43h3v1h-3zM44 43h2v1h-2zM0 44h1v1h-1zM2 44h3v1h-3zM6 44h1v1h-1zM8 44h3v1h-3zM14 44h2v1h-2zM17 44h1v1h-1zM19 44h1v1h-1zM21 44h6v1h-6zM30 44h1v1h-1zM33 44h4v1h-4zM38 44h10v1h-10zM0 45h1v1h-1zM2 45h3v1h-3zM6 45h1v1h-1zM8 45h1v1h-1zM12 45h3v1h-3zM21 45h3v1h-3zM25 45h2v1h-2zM28 45h1v1h-1zM32 45h1v1h-1zM35 45h2v1h-2zM38 45h1v1h-1zM40 45h2v1h-2zM44 45h1v1h-1zM47 45h2v1h-2zM0 46h1v1h-1zM2 46h3v1h-3zM6 46h1v1h-1zM8 46h1v1h-1zM11 46h1v1h-1zM14 46h1v1h-1zM18 46h2v1h-2zM21 46h2v1h-2zM24 46h1v1h-1zM26 46h2v1h-2zM29 46h1v1h-1zM31 46h3v1h-3zM35 46h1v1h-1zM38 46h2v1h-2zM41 46h2v1h-2zM46 46h3v1h-3zM0 47h1v1h-1zM6 47h1v1h-1zM9 47h1v1h-1zM11 47h1v1h-1zM13 47h3v1h-3zM17 47h1v1h-1zM21 47h2v1h-2zM25 47h2v1h-2zM30 47h3v1h-3zM35 47h1v1h-1zM39 47h1v1h-1zM42 47h1v1h-1zM44 47h2v1h-2zM48 47h1v1h-1zM0 48h7v1h-7zM8 48h1v1h-1zM10 48h7v1h-7zM19 48h3v1h-3zM23 48h1v1h-1zM27 48h1v1h-1zM29 48h2v1h-2zM32 48h1v1h-1zM34 48h1v1h-1zM36 48h5v1h-5zM44 48h1v1h-1zM46 48h3v1h-3z\" fill=\"#0B1220\"/></svg>";
+var LOGO_SVG = "<svg class=\"dlogo\" viewBox=\"110 110 2530 318\" role=\"img\" aria-label=\"Decentro\" xmlns=\"http://www.w3.org/2000/svg\"><polygon fill=\"currentColor\" points=\"1589.49 315.17 1435.68 121.4 1435.23 120.87 1375.32 120.87 1375.32 417.62 1435.64 417.62 1435.64 223.31 1589.45 417.08 1589.9 417.62 1649.81 417.62 1649.81 120.87 1589.49 120.87 1589.49 315.17\"/><rect fill=\"#096EF2\" x=\"120.6\" y=\"357.11\" width=\"60.28\" height=\"60.28\"/><path fill=\"currentColor\" d=\"M250.46,120.82H120.69v176.27h60.11v-116h68c62.42,0,102.83,34.9,102.83,88.17s-40.41,88.16-102.83,88.16h-7.73v60.25h9.39c96.25,0,162-59.37,162-148.41s-65.77-148.44-162-148.44h0Z\"/><path fill=\"currentColor\" d=\"M2587.03,163.29c-27.04-27.03-64.55-41.85-105.7-41.85s-78.72,14.92-105.78,42c-27.07,27.08-42.04,64.69-42.04,105.81s14.93,78.69,42.04,105.8,64.64,42.01,105.78,42.01,78.72-14.87,105.74-41.85c27.02-26.99,42.04-64.69,42.04-105.95s-14.97-78.9-42.09-105.95l.01-.02ZM2418.6,203.4c16.03-16.67,38.28-25.86,62.69-25.86s46.6,9.19,62.69,25.86c16.09,16.67,24.97,40.13,24.97,65.84s-8.86,49.08-24.97,65.83c-16.1,16.75-38.28,25.86-62.69,25.86s-46.66-9.18-62.69-25.86-24.97-40.13-24.97-65.83,8.87-49.09,24.97-65.84Z\"/><path fill=\"currentColor\" d=\"M1021.78,368.71l1.07,1.17c-1.7,1.91-3.46,3.77-5.28,5.59-24.05,24.05-56.46,38.49-92.31,41.38-4.43.35-8.91.53-13.43.53s-8.91-.18-13.29-.53c-4.49-.36-8.92-.9-13.29-1.61-2.18-.36-4.35-.77-6.49-1.21h-.02c-2.15-.45-4.28-.94-6.38-1.47h-.02c-.79-.2-1.58-.41-2.37-.62-3.15-.85-6.26-1.8-9.33-2.84-.77-.26-1.53-.53-2.3-.8-1.85-.66-3.69-1.36-5.51-2.1-1.21-.5-2.41-1-3.6-1.52,0,0-.01.01-.01,0-1.19-.52-2.37-1.06-3.55-1.61-.787-.367-.79-.367-.01,0-14.71-6.92-28.07-16.23-39.55-27.72-27.11-27.15-42.04-64.75-42.04-105.92s14.97-78.82,42.04-105.93c15.66-15.67,34.81-27.28,56.15-34.3.68-.22,1.38-.44,2.07-.66h.01c2.46-.76,4.95-1.47,7.47-2.12,1.68-.43,3.37-.84,5.07-1.21h.01c5.44-1.2,11-2.12,16.65-2.75,2.26-.25,4.53-.45,6.82-.61,3.79-.26,7.61-.39,11.47-.39.97,0,1.93,0,2.89.02.54.01,1.09.03,1.63.04.86.02,1.72.05,2.57.09.64.02,1.28.05,1.91.09.72.04,1.43.08,2.14.12.14.02.27.02.4.03,2.12.15,4.23.33,6.33.56,1.06.11,2.13.24,3.18.37.9.12,1.79.24,2.68.37,2.27.33,4.52.7,6.75,1.12,1.56.3,3.1.61,4.64.95s3.06.7,4.58,1.08c.76.19,1.52.39,2.27.59,2.27.62,4.51,1.28,6.72,1.98,21.69,6.94,41.15,18.61,57.01,34.48,2.01,2,3.95,4.06,5.81,6.19l-36.33,35.62-.56.48-5.5,5.4c-1.98-2.63-4.12-5.15-6.41-7.52-16.09-16.69-38.28-25.89-62.69-25.89-22.62,0-43.38,7.9-59.06,22.34-.19.17-.37.34-.55.51-1.05.98-2.08,2-3.08,3.04-16.09,16.77-24.96,40.19-24.96,65.91s8.94,49.21,24.96,65.9c.9.94,1.83,1.86,2.77,2.75,15.78,14.96,36.89,23.14,59.92,23.14,24.41,0,46.59-9.12,62.69-25.89,2.23-2.32,4.32-4.77,6.26-7.34l31.49,31.26.54.59,8.95,8.89v-.02Z\"/><polygon fill=\"currentColor\" points=\"1710.09 180.9 1810.42 180.9 1810.42 416.9 1870.7 416.9 1870.7 180.9 1971.03 180.9 1971.03 120.62 1710.09 120.62 1710.09 180.9\"/><path fill=\"currentColor\" d=\"M2273.07,226.87c0-61.16-49.34-106.01-114.55-106.01h-127.21v296.76h60.26v-85.62h45.95c3.62,0,7.36,0,11.06-.34l57.67,85.96h66.82l-64.21-97.33c41.46-16.21,64.21-50.5,64.21-93.42h0ZM2091.59,181.14h64.33c56.97,0,56.97,38.25,56.97,45.73,0,7.93,0,44.81-56.97,44.81h-64.33v-90.54h0Z\"/><polygon fill=\"currentColor\" points=\"532.99 299.14 643.44 299.14 643.44 238.86 532.99 238.86 532.99 181.2 703.17 181.2 703.17 120.62 472.75 120.62 472.75 417.38 703.72 417.38 703.72 357.29 532.99 357.29 532.99 299.14\"/><polygon fill=\"currentColor\" points=\"1144.31 299.14 1254.76 299.14 1254.76 238.86 1144.31 238.86 1144.31 181.2 1314.48 181.2 1314.48 120.62 1084.06 120.62 1084.06 417.38 1315.04 417.38 1315.04 357.29 1144.31 357.29 1144.31 299.14\"/></svg>";
+var S={flow:'decfin',scen:'success',step:0,playing:false,timer:null,auto:null,cd:null,pin:0,fx:null};
+var TXN='C28CF59D43EA45AAB57D0589505AB7E3', VPA='decfin.rpd@slc', MERCH='AlphaFin', MPRE='alphafinpreprod';
+var PALS={success:{base:'#2FC97A',tint:'#DFF6EA',deep:'#1B8A52'},failure:{base:'#EB5547',tint:'#FCE6E3',deep:'#B5362B'},expired:{base:'#5A6478',tint:'#EAECF2',deep:'#414A5C'}};
+var GLYPH={success:'<path d="M-70 4 L-22 51 L76 -49"/>',
+  failure:'<path d="M0 0 L-52 -52"/><path d="M0 0 L52 52"/><path d="M0 0 L52 -52"/><path d="M0 0 L-52 52"/>',
+  expired:'<path d="M0 -64 L0 12"/><path d="M0 52 L0 53"/>'};
+var RTEXT={success:{t:'Payment Successful',s:'This payment has been completed successfully.',pill:'Successful',msg:'This payment has been completed successfully.'},
+  failure:{t:'Payment Failed',s:'The payer did not authorise this payment. Nothing was debited.',pill:'Failed',msg:'The payer cancelled or entered an incorrect UPI PIN. Nothing was debited.'},
+  expired:{t:'Link Expired',s:'This verification link timed out before it could be completed.',pill:'Expired',msg:'The link was valid for 15 minutes. Request a new one to try again.'}};
+var FLOW={decfin:{desc:'<b>Decentro-hosted.</b> The payer lands on a Decentro page that renders the QR. Decentro owns the page, the expiry screen and the result screen.',url:'decpay.in/pay/link/nrpeljxzva',hosted:true},
+  naked:{desc:'<b>Merchant-hosted.</b> The raw <code>upi://</code> intent goes to the merchant, who renders their own QR. No Decentro page in the path. Enabled by <code>propagate_upi_intent_uri</code>.',url:'pay.alphafin.example.com/verify',hosted:false}};
+var $=function(i){return document.getElementById(i);};
+
+var CHV='<svg class="chv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+function ico(n){var m={shield:'<path d="M8 1.8l5 2v4c0 3-2.1 5.3-5 6.4-2.9-1.1-5-3.4-5-6.4v-4z"/>',
+  refresh:'<path d="M13 8a5 5 0 11-1.6-3.7M13 2v3h-3"/>',upi:'<path d="M3 6.5h10M3 9.5h10M6.5 3L5 13M11 3L9.5 13"/>',
+  scan:'<path d="M2 5.5V3.5a1.5 1.5 0 011.5-1.5h2M14 5.5V3.5A1.5 1.5 0 0012.5 2h-2M2 10.5v2A1.5 1.5 0 003.5 14h2M14 10.5v2a1.5 1.5 0 01-1.5 1.5h-2"/>',
+  info:'<circle cx="8" cy="8" r="6.5"/><path d="M8 7.5v4M8 5.2v.6"/>'};
+  return '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+m[n]+'</svg>';}
+function statusbar(dark){var c=dark?'color:#fff;background:#0F172A':'color:#0F172A';
+  return '<div class="statusbar" style="'+c+'"><span>9:41</span><div class="r">'+
+    '<span style="display:flex;gap:1.5px;align-items:flex-end;height:9px"><i class="bar" style="height:4px"></i><i class="bar" style="height:6px"></i><i class="bar" style="height:8px"></i><i class="bar" style="height:9px"></i></span>'+
+    '<svg width="13" height="9" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="3" width="18" height="10" rx="2.5"/><rect x="3" y="5" width="12" height="6" rx="1" fill="currentColor" stroke="none"/><path d="M21 6.5v3"/></svg></div></div>';}
+function discMark(st,size){var p=PALS[st];
+  return '<svg viewBox="-130 -130 260 260"><circle r="98" fill="'+p.base+'"/>'+
+    '<g transform="scale(.62)" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">'+GLYPH[st]+'</g></svg>';}
+
+/* ───── DESKTOP CARD ───── */
+function cardHead(){ return ''; }
+function cardSum(){
+  return '<div class="rsum"><div class="top"><div><div class="mn">'+MPRE+'</div><div class="vpa">'+VPA+'</div></div>'+
+    '<div class="amt">₹1.00</div></div><div class="txn"><b>Txn ID</b>'+TXN+'</div></div>';}
+function cardFoot(){
+  return '<div class="rtrust"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V5l8-3z"/></svg> 100% Trusted &amp; Secure Payments</div>'+
+    '<div class="rfoot"><div class="pb">POWERED BY</div>'+LOGO_SVG.replace('class="dlogo"','class="dlogo"')+'</div>';}
+function dpage(inner){
+  return '<div class="dpage"><span class="blob b1"></span><span class="blob b2"></span>'+
+    '<div class="rcard">'+cardHead()+'<div class="rbody">'+inner+'</div></div></div>';}
+var D={};
+D.qr=function(prog){
+  return dpage(cardSum()+
+    '<div class="rscan"><div class="t">Scan and Pay via any UPI App</div>'+
+      '<div class="s">Payments initiated via screenshots will lead to failures.</div>'+
+      '<div class="rqr">'+QR+'</div></div>'+
+    '<div class="rexp">Expires in <span id="dcd">14:52</span> Min</div>'+
+    '<div class="rprog">'+(prog?'Payment in progress. Please do not refresh page.':'Waiting for the payer to scan…')+'</div>'+
+    cardFoot());};
+D.result=function(st){var r=RTEXT[st];
+  return dpage(cardSum()+
+    '<div class="rres"><div class="mark">'+discMark(st)+'</div>'+
+      '<div class="rtl">'+r.t+'</div><div class="rsb">'+r.s+'</div></div>'+
+    cardFoot());};
+
+var CB_JSON='{\n  <span class="ck">"callback_attempt"</span>: <span class="num">1</span>,\n  <span class="ck">"callback_txn_id"</span>: <span class="str">"CB20261210000117"</span>,\n  <span class="ck">"consumer_urn"</span>: <span class="str">"D583FBE445A448FE994DD9B9ED62E7C4"</span>,\n  <span class="ck">"callback_timestamp"</span>: <span class="str">"2026-12-10T09:42:11+05:30"</span>,\n  <span class="ck">"transaction_status"</span>: <span class="str">"SUCCESS"</span>,\n  <span class="ck">"transaction_status_description"</span>: <span class="str">"Payment successful"</span>,\n  <span class="ck">"amount"</span>: <span class="num">1.00</span>,\n  <span class="ck">"paid_amount"</span>: <span class="num">1.00</span>,\n  <span class="ck">"decentro_txn_id"</span>: <span class="str">"C28CF59D43EA45AAB57D0589505AB7E3"</span>,\n  <span class="ck">"reference_id"</span>: <span class="str">"RPD-DEMO-8F3C21"</span>,\n  <span class="ck">"bank_reference_number"</span>: <span class="str">"434512789021"</span>,\n  <span class="ck">"npci_txn_id"</span>: <span class="str">"ICI7f2b9c4e8a1d4f6b"</span>,\n  <span class="ck">"collection_type"</span>: <span class="str">"Reverse Penny Drop"</span>,\n  <span class="ck">"payer_name"</span>: <span class="str">"AMIT R KULKARNI"</span>,\n  <span class="ck">"payer_vpa"</span>: <span class="str">"amitrk@okaxis"</span>,\n  <span class="ck">"payee_name"</span>: <span class="str">"AlphaFin"</span>,\n  <span class="ck">"payee_vpa"</span>: <span class="str">"decfin.rpd@slc"</span>,\n  <span class="ck">"transaction_attempt_status"</span>: <span class="str">"SUCCESS"</span>,\n  <span class="ck">"attempt_decentro_txn_id"</span>: <span class="str">"A91B0D7E5C2F43A8B6E4D1C9F7A20B35"</span>,\n  <span class="ck">"transaction_authentication_timestamp"</span>: <span class="str">"2026-12-10T09:42:04+05:30"</span>\n}';
+D.received=function(st){
+  st=st||'success'; var pp=PALS[st], plab={success:'Success',failure:'Failure',expired:'Expired'}[st];
+  var rows=[['Account holder name','AMIT R KULKARNI'],
+            ['UPI ID','amitrk@okaxis'],
+            ['Amount collected','₹1.00'],
+            ['Bank reference number','434512789021'],
+            ['NPCI txn ID','ICI7f2b9c4e8a1d4f6b'],
+            ['Authenticated at','10 Dec 2026, 09:42:04']];
+  var ui=rows.map(function(r){
+    return '<div class="rdet-row"><span class="rdet-k">'+r[0]+'</span>'+
+           '<span class="rdet-v">'+r[1]+'</span></div>';}).join('');
+  return dpage(cardSum()+
+    '<div class="rdet">'+
+      '<div class="rdet-top"><span class="rdet-badge" style="background:'+pp.tint+';color:'+pp.deep+';border-color:'+pp.base+'33;--pill-dot:'+pp.base+'">'+plab+'</span>'+
+        '<div class="rdet-h">Customer Account Verified</div>'+
+        '<div class="rdet-s">Received on the status callback</div></div>'+
+      ui+
+    '</div>'+
+    cardFoot());
+};
+
+/* ───── PHONE ───── */
+var P={};
+P.scan=function(){
+  return statusbar(true)+'<div class="view">'+
+    '<div class="appbar" style="background:#0F172A;border-bottom-color:rgba(255,255,255,.1)">'+
+      '<div class="mlogo" style="background:#1E293B;color:#93C5FD">U</div>'+
+      '<div><span class="nm" style="color:#fff">UPI app</span><span class="sub">Scan any QR</span></div></div>'+
+    '<div class="scan"><div class="hint">Point your camera at the QR</div>'+
+      '<div class="frame">'+QR+'<span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><span class="laser"></span></div>'+
+      '<div class="cap">Any UPI app works — the intent is standard</div></div></div>';};
+P.paypage=function(){
+  var apps=[['phonepe','PhonePe'],['gpay','Google pay'],['paytm','PayTM'],['bhim','BHIM'],['cred','CRED']];
+  var rows=apps.map(function(a,i){
+    return '<button class="op-r'+(i===0?' on':'')+'" data-app="1">'+
+      '<img class="ic" src="'+ICN['ic_'+a[0]]+'" alt="">'+
+      '<span class="op-t">'+a[1]+'</span>'+CHV+'</button>';}).join('');
+  return statusbar(false)+'<div class="view co-page">'+
+    '<div class="co-h"><span>'+MERCH+'</span><span class="x">'+
+      '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg></span></div>'+
+    '<div class="co-b">'+
+      '<div class="cs"><div class="cs-r"><div><b>'+MERCH+'</b><span>'+VPA+'</span></div>'+
+        '<div class="cs-a">₹1.00</div></div><div class="cs-l"></div>'+
+        '<div class="cs-2"><div><b>Txn ID</b>'+TXN.slice(0,8)+'</div>'+
+          '<div class="r"><b>Expires In</b><span class="red" id="pcd">14:52 mins</span></div></div></div>'+
+      '<div class="co-sel"><b>Select a payment option</b><span>Do not refresh the page</span></div>'+
+      rows+
+      '<button class="co-cta cta">Continue To Pay</button>'+
+      '<div class="co-f"><div class="tr">'+
+        '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V5l8-3z"/></svg>'+
+        '100% Trusted &amp; Secure Payments</div>'+
+        '<div class="pb">POWERED BY</div>'+LOGO_SVG.replace('class="dlogo"','class="dl"')+'</div>'+
+    '</div></div>';
+};
+P.pin=function(){
+  var dots='';for(var i=0;i<6;i++)dots+='<span class="pindot'+(i<S.pin?' f':'')+'"></span>';
+  var keys=['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  var kp=keys.map(function(k){return k?'<button class="kp" data-k="'+k+'">'+k+'</button>':'<span class="kp"></span>';}).join('');
+  return statusbar(true)+'<div class="view upiapp">'+
+    '<div class="appbar"><div class="mlogo" style="background:#1E293B;color:#93C5FD">U</div>'+
+      '<div><span class="nm" style="color:#fff">Enter UPI PIN</span><span class="sub">HDFC Bank ••4417</span></div></div>'+
+    '<div class="pbody" style="padding-bottom:10px">'+
+      '<div class="upi-top"><div class="upi-av">D</div><span class="upi-to">Paying</span>'+
+        '<span class="upi-nm">Decfin Tech Private Limited</span><span class="upi-vpa">'+VPA+'</span></div>'+
+      '<div class="upi-amt">₹1</div><div class="upi-kind">VERIFICATION</div>'+
+      '<div class="pinwrap"><div class="pindots">'+dots+'</div><div style="font-size:9.5px;color:#64748B">6-digit UPI PIN</div></div>'+
+      '<div class="keypad">'+kp+'</div></div></div>';};
+/* receipt the PayFX disc flies into — no Refund row */
+P.receipt=function(st){var r=RTEXT[st],p=PALS[st];
+  return statusbar(false)+'<div class="view" style="background:linear-gradient(180deg,'+p.tint+' 0%,'+p.tint+' 26%,#fff 62%)">'+
+    '<div class="prc">'+
+      '<div class="mk" id="prMark"><span id="prDiscWrap">'+discMark(st)+'</span></div>'+
+      '<h2>'+r.t+'</h2><div class="amt">₹1.00</div><div class="to">to Decfin Tech Private Limited</div>'+
+      '<p class="msg">'+r.msg+'</p>'+
+      '<div class="rows">'+
+        '<div class="row"><span>Status</span><b class="pill" style="background:'+p.tint+';color:'+p.deep+'">'+r.pill+'</b></div>'+
+        '<div class="row"><span>Merchant</span><b>'+MERCH+'</b></div>'+
+        '<div class="row"><span>Txn ID</span><b>'+TXN.slice(0,8)+'</b></div>'+
+      '</div></div></div>';};
+P.expired=function(){
+  return statusbar(false)+'<div class="view">'+
+    '<div class="appbar"><div class="mlogo">AF</div><div><span class="nm">'+MERCH+'</span><span class="sub">Bank account verification</span></div></div>'+
+    '<div class="pbody"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">'+
+      '<div style="width:70px;height:70px;margin-bottom:12px">'+discMark('expired')+'</div>'+
+      '<h2 style="font-size:15px;font-weight:700">This link has expired</h2>'+
+      '<p class="pp" style="max-width:210px">The verification link was valid for 15 minutes. A fresh Intent API call issues a new link.</p></div>'+
+      '<button class="cta">'+ico('refresh')+' Request a new link</button></div></div>';};
+
+/* ───── DEV CONSOLE ───── */
+function K(t){return '<span class="ck">'+t+'</span>';}
+var DEV={
+ create:{req:'<span class="mth">POST</span> <span class="str">https://staging.api.decentro.tech/v3/payments/rpd/intent</span>\n'+
+   '<span class="cm">client_id: ••••   client_secret: ••••</span>\n\n{\n'+
+   '  '+K('"reference_id"')+': <span class="str">"RPD-DEMO-8F3C21"</span>,\n'+
+   '  '+K('"consumer_urn"')+': <span class="str">"D583FBE445A448FE994DD9B9ED62E7C4"</span>,\n'+
+   '  '+K('"expiry_time"')+': <span class="num">15</span>,\n'+
+   '  '+K('"generate_qr"')+': <span class="num">true</span>\n}',
+  res:'{\n'+
+   '  '+K('"decentro_txn_id"')+': <span class="str">"C28CF59D43EA45AAB57D0589505AB7E3"</span>,\n'+
+   '  '+K('"api_status"')+': <span class="str">"SUCCESS"</span>,\n'+
+   '  '+K('"message"')+': <span class="str">"Validation link created successfully"</span>,\n'+
+   '  '+K('"response_key"')+': <span class="str">"success_validation_link_created"</span>,\n'+
+   '  '+K('"validation_link"')+': <span class="str">"https://decpay.in/pay/link/nrpeljxzva"</span>\n}'},
+ scan:{req:'<span class="cm">// No call. The payer scans the QR; the intent is handled\n// entirely by their UPI app.</span>',
+  res:'<span class="cm">// Nothing returned yet.</span>'},
+ uris:{req:'<span class="cm">// Same intent, with the PSP deep links requested</span>\n{\n'+
+   '  '+K('"generate_psp_uri"')+': <span class="num">true</span>\n}',
+  res:'{\n'+
+   '  '+K('"validation_link"')+': <span class="str">"https://decpay.in/pay/link/nrpeljxzva"</span>,\n'+
+   '  '+K('"gpay_uri"')+':     <span class="str">"…?app=gpay"</span>,\n'+
+   '  '+K('"phonepe_uri"')+':  <span class="str">"…?app=phonepe"</span>,\n'+
+   '  '+K('"paytm_uri"')+':    <span class="str">"…?app=paytm"</span>\n}'},
+ auth:{req:'<span class="cm">// The payer authorises with their UPI PIN.\n// Decentro pulls ₹1 over UPI. No merchant involvement.</span>',
+  res:'<span class="cm">// Nothing is returned until the PIN is accepted.</span>'},
+ pending:{req:'<span class="mth">GET</span> <span class="str">/v3/payments/transaction/status?decentro_txn_id=C28CF59D…</span>',
+  res:'{\n  '+K('"transaction_status"')+': <span class="str">"PENDING"</span>,\n'+
+   '  '+K('"message"')+': <span class="str">"Transaction in progress"</span>\n}'},
+ status:{req:'<span class="mth">GET</span> <span class="str">/v3/payments/transaction/status?decentro_txn_id=C28CF59D…</span>',
+  res:'{\n  '+K('"transaction_status"')+': <span class="str">"SUCCESS"</span>,\n'+
+   '  '+K('"transaction_status_description"')+': <span class="str">"Payment successful"</span>,\n'+
+   '  '+K('"paid_amount"')+': <span class="num">1.00</span>\n}'},
+ callback:{req:'<span class="cm">// Decentro POSTs this to your configured endpoint.\n// Headers: your_custom_key_1, your_custom_key_2</span>\n\n'+
+   '<span class="mth">POST</span> <span class="str">https://alphafin.example.com/decentro/callback</span>',
+  res:CB_JSON+'\n\n<span class="cm">// Documented but NOT sent on a UPI intent:</span>\n<span class="cm">//   payer_account_number, payer_account_ifsc</span>\n<span class="cm">//   -> virtual-account collections only, if the bank supplies them.</span>\n<span class="cm">// payer_name is sent only when the partner bank provides it.</span>\n<span class="cm">// Get Transaction Status returns no payer identity at all --</span>\n<span class="cm">// the callback is the only documented source.</span>'},
+ failed:{req:'<span class="cm">// Status callback — authorisation declined</span>',
+  res:'{\n  '+K('"transaction_status"')+': <span class="str">"FAILED"</span>,\n'+
+   '  '+K('"error_key"')+': <span class="str">"error_at_payer_psp"</span>,\n'+
+   '  '+K('"payer_name"')+': <span class="num">null</span>\n}'},
+ expired:{req:'<span class="cm">// Payer reached the link after expiry_time</span>',
+  res:'{\n  '+K('"transaction_status"')+': <span class="str">"EXPIRED"</span>,\n'+
+   '  '+K('"bank_reference_number"')+': <span class="num">null</span>\n}'}
+};
+
+/* ───── STEPS ───── */
+function steps(){
+  var hosted=FLOW[S.flow].hosted, page=hosted?'Decentro page':MERCH+' page';
+  if(S.scen==='expired') return [
+    {t:'QR on desktop',s:page,d:function(){return D.qr(false);},p:null,phone:false,dev:'desktop',dwell:3000,c:'create',
+     cap:'The desktop shows the ₹1 verification QR. Nothing has happened yet.'},
+    {t:'Opened late',s:'Link expired',d:function(){return D.result('expired');},p:P.expired,phone:true,dev:'phone',dwell:4000,c:'expired',
+     cap:hosted?'<b>Decfin URI:</b> Decentro serves the expiry screen on both surfaces.'
+               :'<b>Naked URI:</b> no Decentro page exists, so '+MERCH+' has to detect the dead intent and build this state.'}
+  ];
+  var fail=S.scen==='failed';
+  var out=[
+    {t:'QR on desktop',s:page,d:function(){return D.qr(false);},p:null,phone:false,dev:'desktop',dwell:3200,c:'create',
+     cap:'The desktop shows the ₹1 verification QR. Nothing has happened yet.'},
+    {t:'Payer scans',s:'Phone picks up the QR',d:function(){return D.qr(false);},p:P.scan,phone:true,dev:'phone',dwell:2000,auto:2000,c:'scan',
+     cap:'The payer brings their phone to the screen and scans with any UPI app.'},
+    {t:'Payment options',s:'UPI app picker',d:function(){return D.qr(true);},p:P.paypage,phone:true,dev:'phone',dwell:3600,c:'uris',
+     cap:hosted?'<b>Decfin URI:</b> Decentro hosts the page and the app list. Nothing to build on the merchant side.'
+               :'<b>Naked URI:</b> '+MERCH+' renders the QR and chooser from the raw <code>upi://</code> intent.'},
+    {t:'UPI PIN',s:'Payer authorises',d:function(){return D.qr(true);},p:P.pin,phone:true,dev:'phone',dwell:3600,c:'auth',
+     cap:'Tap the keypad to fill the PIN. This is the only point the payer authenticates.'},
+    {t:fail?'Declined':'Paid',s:'Decentro status animation',d:function(){return D.qr(true);},p:'FX',phone:true,dev:'phone',dwell:8500,c:'pending',
+     cap:''},
+    {t:fail?'Desktop fails':'Desktop confirms',s:fail?'Payment Failed':'Payment Successful',
+     d:function(){return D.result(fail?'failure':'success');},p:null,phone:false,dev:'desktop',dwell:4200,c:fail?'failed':'status',
+     cap:fail?'The phone drops away and the desktop flips to Payment Failed. The link stays retryable until expiry.'
+             :'The phone drops away and the desktop flips to Payment Successful. Nothing sensitive is shown on screen.'}
+  ];
+  if(!fail) out.push({t:'Data received',s:'Customer Account Verified',d:function(){return D.received(fail?'failure':'success');},p:null,phone:false,
+    dev:'desktop',dwell:6500,c:'callback',
+    cap:'Decentro POSTs the status callback to the merchant. The fetched identity lands in the dashboard on the left; the raw payload is on the right.'});
+  return out;
+}
+
+/* ───── PAYFX on the phone ───── */
+function teardownFx(){ if(S.fx){ try{S.fx.destroy();}catch(e){} S.fx=null; } $('pfx').innerHTML=''; }
+function runFx(st){
+  teardownFx();
+  $('pview').innerHTML=statusbar(false)+'<div class="view" style="background:#fff"></div>';
+  S.fx=PayFX.create($('pfx'),{
+    caption:'Processing Payment', scrim:'rgba(248,248,248,.92)', blur:3, brand:'#096EF2',
+    onReveal:function(s){
+      $('pview').innerHTML=P.receipt(s);
+      var disc=$('prDiscWrap');
+      if(disc) disc.style.visibility='hidden';
+      S.fx.landOn(disc,function(){
+        if(disc) disc.style.visibility='visible';
+        S.fx.hide(true);
+        clearTimeout(S.auto);
+        S.auto=setTimeout(function(){ if(!S.playing) go(1); },3000);
+      });
+    }
+  });
+  S.fx.start(); S.fx.resolve(st);
+}
+
+/* ───── RENDER ───── */
+function render(){
+  var list=steps(); if(S.step>=list.length)S.step=list.length-1;
+  var cur=list[S.step];
+  teardownFx();
+  $('dscreen').innerHTML=cur.d();
+  $('dtabUrl').textContent=FLOW[S.flow].url;
+  var ph=$('phone');
+  ph.classList.toggle('in',!!cur.phone);
+  if(cur.p==='FX'){ runFx(S.scen==='failed'?'failure':'success'); }
+  else if(cur.p){ $('pview').innerHTML=cur.p(); }
+  document.body.classList.toggle('film-phone',cur.dev==='phone');
+  document.body.classList.toggle('film-desktop',cur.dev!=='phone');
+  clearTimeout(S.auto);
+  if(cur.auto && !S.playing) S.auto=setTimeout(function(){go(1);},cur.auto);
+  var dv=DEV[cur.c]||{req:'',res:''};
+  $('dpReq').innerHTML=dv.req; $('dpRes').innerHTML=dv.res;
+  $('dpCtx').textContent=(S.flow==='decfin'?'Decfin URI':'Naked URI')+' · '+cur.t;
+  $('stepList').innerHTML=list.map(function(st,i){
+    var cls=i===S.step?'step on':(i<S.step?'step done':'step');
+    return '<div class="'+cls+'" data-i="'+i+'"><span class="n">'+(i<S.step?'✓':(i+1))+'</span>'+
+      '<span class="tx"><span class="t">'+st.t+'</span><span class="s">'+st.s+'</span></span></div>';}).join('');
+  $('stepCount').textContent=(S.step+1)+' of '+list.length;
+  $('backBtn').disabled=S.step===0; $('nextBtn').disabled=S.step===list.length-1;
+  $('flowDesc').innerHTML=FLOW[S.flow].desc;
+  bindDesktop(); bindScreen(); startCountdown();
+}
+function bindDesktop(){
+  var qr=$('dscreen').querySelector('.rqr');
+  if(!qr) return;
+  if(S.step!==0 || steps().length<2) return;
+  qr.classList.add('tap');
+  qr.title='Scan this with your phone';
+  qr.onclick=function(){ go(1); };
+}
+function startCountdown(){
+  clearInterval(S.cd); var el=$('dcd'); if(!el)return;
+  var left=14*60+52;
+  S.cd=setInterval(function(){
+    if(!document.body.contains(el)){clearInterval(S.cd);return;}
+    left--; if(left<=0){clearInterval(S.cd);el.textContent='00:00';return;}
+    var m=Math.floor(left/60),s=left%60;
+    el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;},1000);
+}
+function paintPin(){var d=$('pview').querySelectorAll('.pindot');for(var i=0;i<d.length;i++)d[i].classList.toggle('f',i<S.pin);}
+function bindScreen(){
+  var keys=$('pview').querySelectorAll('.kp[data-k]');
+  Array.prototype.forEach.call(keys,function(k){k.onclick=function(){
+    var v=k.getAttribute('data-k');
+    if(v==='⌫')S.pin=Math.max(0,S.pin-1); else if(S.pin<6)S.pin++;
+    paintPin();
+    if(S.pin===6)setTimeout(function(){S.pin=0;go(1);},300);};});
+  var apps=$('pview').querySelectorAll('.op-r[data-app]');
+  Array.prototype.forEach.call(apps,function(a){a.onclick=function(){
+    Array.prototype.forEach.call(apps,function(x){x.classList.remove('on');});a.classList.add('on');};});
+  var cta=$('pview').querySelector('.cta'); if(cta)cta.onclick=function(){go(1);};
+}
+function go(d){clearTimeout(S.auto);var list=steps(),n=S.step+d; if(n<0||n>list.length-1)return; S.step=n;S.pin=0;render();}
+function setFlow(f){S.flow=f;S.step=0;S.pin=0;
+  Array.prototype.forEach.call($('flowSeg').children,function(b){b.classList.toggle('on',b.dataset.flow===f);});render();}
+function setScen(s){S.scen=s;S.step=0;S.pin=0;
+  Array.prototype.forEach.call($('scenSeg').children,function(b){b.classList.toggle('on',b.dataset.scen===s);});render();}
+
+/* ───── PLAY / RECORD ───── */
+function play(done){
+  if(S.playing){stop();return;}
+  S.playing=true;$('playLbl').textContent='Stop';$('playBtn').classList.add('on');
+  S.step=0;S.pin=0;render();
+  var tick=function(){
+    var list=steps();
+    if(S.step>=list.length-1){stop(); if(typeof done==='function')setTimeout(done,1600); return;}
+    S.step++;S.pin=0;render();
+    S.timer=setTimeout(tick,steps()[S.step].dwell||3000);
+  };
+  S.timer=setTimeout(tick,steps()[0].dwell||3000);
+}
+function stop(){S.playing=false;clearTimeout(S.timer);clearTimeout(S.auto);$('playLbl').textContent='Play walkthrough';$('playBtn').classList.remove('on');}
+
+$('flowSeg').onclick=function(e){var b=e.target.closest('button');if(b){stop();setFlow(b.dataset.flow);}};
+$('scenSeg').onclick=function(e){var b=e.target.closest('button');if(b){stop();setScen(b.dataset.scen);}};
+$('stepList').onclick=function(e){var d=e.target.closest('.step');if(d){stop();S.step=+d.dataset.i;S.pin=0;render();}};
+$('nextBtn').onclick=function(){stop();go(1);};
+$('backBtn').onclick=function(){stop();go(-1);};
+$('playBtn').onclick=function(){play();};
+$('devBtn').onclick=function(){
+  var on=$('devPanel').classList.toggle('on');
+  $('devBtn').classList.toggle('on',on);
+};
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'){stop();go(1);} if(e.key==='ArrowLeft'){stop();go(-1);}
+});
+$('brandLogo').innerHTML=LOGO_SVG;
+render();
+
+</script>
+
+<script>
+/* this flow's own top bar, relayed to the hub's control bar */
+window.__decentroControls = {
+  bar: '.topnav',
+  items: [
+    { id:'play', kind:'button', label:'Play walkthrough',
+      set:function(){ var b=document.getElementById('playBtn'); if(b) b.click(); } },
+    { id:'dev', kind:'button', label:'Dev console',
+      set:function(){ var b=document.getElementById('devBtn'); if(b) b.click(); } }
+  ]
+};
+</script>
+
+
+<style data-dcn-layer="baseline">
+/* ══ Decentro-Demo.MD §6 responsive baseline — refreshed 10 Dec 2026 ══
+   Four guarantees: no sideways scroll at any width from 320 up, nothing
+   clipped, one primary action reachable by thumb, readable without zoom. */
+html,body{overflow-x:hidden}
+img,svg,video,canvas{max-width:100%}
+/* iOS zooms any input under 16px on focus — inside an iFrame that reads as the
+   page breaking, so this one is loud on purpose. */
+@media (max-width:768px){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),
+  select,textarea{font-size:16px!important}
+}
+/* Touch ergonomics: only lifts controls that have not set their own height. */
+@media (pointer:coarse){
+  button,[role="button"],summary{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* ── scrollbars: hidden everywhere, scrolling untouched ──────────────────
+   No visible bar on any surface. !important because several flows style
+   their own (.zone-body, .pane, .steps…) with a higher specificity than a
+   universal selector, and those would otherwise keep painting. Hiding the
+   bar does not affect wheel, trackpad, touch, keyboard or programmatic
+   scrolling — only the indicator is gone. */
+*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+</style>
+
+<script data-dcn-layer="bridge">
+/* ══ Demo Hub bridge · 10 Dec 2026 ══════════════════════════════════════════
+   Opened from file://, every iframe gets an opaque origin, so the hub cannot
+   touch this document and its reach-in Demo fill silently fails. The hub then
+   asks over postMessage instead — this is the half that answers. Same code
+   serves http, so behaviour is identical either way.
+
+   It also relays this flow's own chrome. A flow that declares
+   window.__decentroControls publishes those controls to the hub, which draws
+   them in its top control bar and sends the presenter's clicks back here. The
+   flow's own top bar stays hidden while it runs inside the hub, so there is
+   one controller on screen, never two. */
+(function(){
+  if (window.__dcnBridge) return; window.__dcnBridge = 1;
+
+  var RULES = [
+    [/otp|passcode|\bpin\b/i,            '482913'],
+    [/mobile|phone|contact|msisdn|tel/i, '9876543210'],
+    [/e-?mail/i,                         'rakesh.sharma@example.in'],
+    [/\bpan\b/i,                         'ABCDE1234F'],
+    [/ifsc/i,                            'HDFC0001205'],
+    [/upi|vpa|handle/i,                  'rakesh.sharma@okhdfcbank'],
+    [/account.*(number|no)|acc.*num/i,   '50100412887201'],
+    [/passport/i,                        'Z4821907'],
+    [/aadhaar|uid/i,                     '9821'],
+    [/pin ?code|postal|zip/i,            '560025'],
+    [/first.*name|given/i,               'Rakesh'],
+    [/middle/i,                          'Kumar'],
+    [/last.*name|surname|family/i,       'Sharma'],
+    [/company|business|merchant|entity/i,'Aurora & Co.'],
+    [/\bcity\b/i,                        'Bengaluru'],
+    [/\bstate\b/i,                       'Karnataka'],
+    [/address|street|line ?1/i,          '12 Residency Road'],
+    [/amount|value|price/i,              '2499'],
+    [/\bdate\b|dob|birth/i,              '1991-04-12'],
+    [/\bname\b/i,                        'Rakesh Sharma'],
+    [/reference|ref ?id|order/i,         'DEC20261210001']
+  ];
+
+  function hint(el){
+    var t = [el.id, el.name, el.getAttribute('placeholder') || '',
+             el.getAttribute('aria-label') || '', el.className || ''].join(' ');
+    try{
+      var lab = (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]')) || el.closest('label');
+      if(lab) t += ' ' + lab.textContent;
+      var fld = el.closest('.fld,.field,.form-row,.b-field,.inp,.fi');
+      if(fld) t += ' ' + (fld.textContent || '').slice(0, 80);
+    }catch(e){}
+    return t;
+  }
+  function valueFor(el){
+    var type = (el.getAttribute('type') || 'text').toLowerCase();
+    if(type === 'date') return '1991-04-12';
+    if(type === 'email') return 'rakesh.sharma@example.in';
+    if(type === 'tel') return '9876543210';
+    /* single-character boxes are OTP/PIN digits */
+    if(el.maxLength === 1) return String(Math.floor(Math.random() * 10));
+    var h = hint(el);
+    for(var i = 0; i < RULES.length; i++) if(RULES[i][0].test(h)) return RULES[i][1];
+    var ph = (el.getAttribute('placeholder') || '').replace(/^(e\.?g\.?|example|sample)[:.\s]*/i, '').trim();
+    if(ph && !/^(enter|type|select|choose|search|add)\b/i.test(ph)) return ph;
+    if(type === 'number') return '100';
+    return 'Demo value';
+  }
+  /* React and friends track value on the node, so poke the native setter */
+  function setVal(el, v){
+    var proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    var d = Object.getOwnPropertyDescriptor(proto, 'value');
+    if(d && d.set) d.set.call(el, v); else el.value = v;
+    ['input','change','keyup','blur'].forEach(function(ev){
+      el.dispatchEvent(new Event(ev, {bubbles:true}));
+    });
+  }
+  function visible(el){
+    if(el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 8 && r.height > 6;
+  }
+  function fillable(){
+    var n = 0;
+    Array.prototype.forEach.call(document.querySelectorAll(
+      'input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=file]),textarea'), function(el){
+      if(el.disabled || el.readOnly || (el.value || '').trim()) return;
+      var t = (el.getAttribute('type') || '').toLowerCase();
+      if(t === 'checkbox' || t === 'radio') return;
+      if(visible(el)) n++;
+    });
+    return n;
+  }
+
+  function fill(){
+    var n = 0;
+    var els = document.querySelectorAll(
+      'input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=file]),textarea,select');
+    Array.prototype.forEach.call(els, function(el){
+      if(el.disabled || el.readOnly || !visible(el)) return;
+      var type = (el.getAttribute('type') || '').toLowerCase();
+      if(type === 'checkbox' || type === 'radio'){
+        if(!el.checked){ el.click(); n++; }      /* consents gate the primary action */
+        return;
+      }
+      if(el.tagName === 'SELECT'){
+        if(el.selectedIndex > 0) return;
+        var opt = Array.prototype.filter.call(el.options, function(o){ return o.value && !o.disabled; })[0];
+        if(opt){ el.value = opt.value; el.dispatchEvent(new Event('change', {bubbles:true})); n++; }
+        return;
+      }
+      if((el.value || '').trim()) return;
+      setVal(el, valueFor(el)); n++;
+    });
+    /* a flow that ships its own sample data knows its persona better than we do */
+    if(!n){
+      var own = window.prefill || window.useSample || window.fillSample;
+      if(typeof own === 'function'){ try{ own(true); return -1; }catch(e){} }
+      var btn = Array.prototype.filter.call(
+        document.querySelectorAll('button,[onclick],.btn'),
+        function(b){ return /use sample|sample details|fill sample|demo data/i.test(b.innerText || ''); })[0];
+      if(btn && visible(btn)){ btn.click(); return -1; }
+    }
+    return n;
+  }
+
+  function send(msg){
+    msg.source = 'decentro-demo';
+    try{ parent.postMessage(msg, '*'); }catch(e){}
+  }
+
+  /* ── this flow's own chrome, published to the hub's control bar ──────────
+     Each item is read live before publishing, so a segment shows the state
+     the flow is actually in rather than whatever it was at load. */
+  function controlSpec(){
+    var C = window.__decentroControls;
+    if(!C || !C.items || !C.items.length) return null;
+    var out = [];
+    C.items.forEach(function(it){
+      if(typeof it.when === 'function'){ try{ if(!it.when()) return; }catch(e){} }
+      var v = null;
+      if(typeof it.get === 'function'){ try{ v = it.get(); }catch(e){} }
+      out.push({id:it.id, kind:it.kind || 'button', label:it.label || it.id,
+                options:it.options || null, value:v});
+    });
+    return out;
+  }
+  function publishControls(){
+    var spec = controlSpec();
+    if(spec) send({type:'controls', items:spec});
+  }
+  function applyControl(id, value){
+    var C = window.__decentroControls;
+    if(!C || !C.items) return;
+    for(var i = 0; i < C.items.length; i++){
+      if(C.items[i].id !== id) continue;
+      try{ C.items[i].set && C.items[i].set(value); }catch(e){}
+      /* the flow may have moved on as a result — republish a beat later so the
+         bar reflects where it actually is, not where the click aimed */
+      setTimeout(publishControls, 220);
+      return;
+    }
+  }
+  /* A flow inside the hub hides its own top bar: the hub's bar replaces it. */
+  function hideOwnBar(){
+    var C = window.__decentroControls;
+    if(!C || !C.bar) return;
+    try{
+      document.querySelectorAll(C.bar).forEach(function(el){ el.style.display = 'none'; });
+    }catch(e){}
+  }
+
+  addEventListener('message', function(ev){
+    var d = ev.data;
+    if(!d || d.source !== 'decentro-hub') return;
+    if(d.type === 'fill'){
+      var n = fill();
+      /* some screens repaint on input and recreate fields empty */
+      setTimeout(function(){
+        var more = fill();
+        var total = (n < 0 || more < 0) ? -1 : n + (more > 0 ? more : 0);
+        send({type:'fill-result', n: total});
+      }, 260);
+      return;
+    }
+    if(d.type === 'control'){ applyControl(d.id, d.value); return; }
+    if(d.type === 'embed'){ hideOwnBar(); publishControls(); return; }
+    if(d.type === 'controls?'){ publishControls(); return; }
+  });
+
+  addEventListener('keydown', function(e){ if(e.key === 'Escape') send({type:'escape'}); });
+
+  /* report the visible screen and how much is left to fill, so the hub's
+     backend trace follows along and its Demo fill button knows to nudge */
+  var lastScreen = null, lastFill = -1;
+  function reportScreen(){
+    var el = document.querySelector('.screen.active,.screen.on,[class*=screen].active,section.active');
+    var id = el && el.id;
+    if(id && id !== lastScreen){ lastScreen = id; send({type:'screen', screen:id}); }
+    var n = fillable();
+    if(n !== lastFill){ lastFill = n; send({type:'fillable', n:n}); }
+  }
+  setInterval(reportScreen, 400);
+
+  function boot(){ send({type:'ready'}); reportScreen(); publishControls(); }
+  if(document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+
+</body>
+</html>

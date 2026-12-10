@@ -521,37 +521,7 @@ body::after{background:radial-gradient(closest-side,rgba(var(--brand-rgb),.08),t
 }
 </style>
 
-<style>
-/* ══ Decentro-Demo.MD §6 responsive baseline — appended 29 Oct 2026 ══
-   Four guarantees: no sideways scroll at any width from 320 up, nothing
-   clipped, one primary action reachable by thumb, readable without zoom. */
-html,body{overflow-x:hidden}
-img,svg,video,canvas{max-width:100%}
-/* iOS zooms any input under 16px on focus — inside an iFrame that reads as the
-   page breaking, so this one is loud on purpose. */
-@media (max-width:768px){
-  input:not([type=checkbox]):not([type=radio]):not([type=range]),
-  select,textarea{font-size:16px!important}
-}
-/* Touch ergonomics: only lifts controls that have not set their own height. */
-@media (pointer:coarse){
-  button,[role="button"],summary{min-height:44px}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{
-    animation-duration:.01ms!important;animation-iteration-count:1!important;
-    transition-duration:.01ms!important;scroll-behavior:auto!important}
-}
 
-/* ── scrollbars: hidden everywhere, scrolling untouched ──────────────────
-   No visible bar on any surface. !important because several flows style
-   their own (.zone-body, .pane, .steps…) with a higher specificity than a
-   universal selector, and those would otherwise keep painting. Hiding the
-   bar does not affect wheel, trackpad, touch, keyboard or programmatic
-   scrolling — only the indicator is gone. */
-*{scrollbar-width:none!important;-ms-overflow-style:none!important}
-*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
-</style>
 
 <style>
 /* The lockup is a brand mark, not muted label text. On these light footers the
@@ -1016,12 +986,51 @@ document.addEventListener('click',function(e){
 })();
 </script>
 
-<script>
-/* ══ Demo Hub bridge · 29 Oct 2026 ══════════════════════════════════════════
+
+
+<style data-dcn-layer="baseline">
+/* ══ Decentro-Demo.MD §6 responsive baseline — refreshed 10 Dec 2026 ══
+   Four guarantees: no sideways scroll at any width from 320 up, nothing
+   clipped, one primary action reachable by thumb, readable without zoom. */
+html,body{overflow-x:hidden}
+img,svg,video,canvas{max-width:100%}
+/* iOS zooms any input under 16px on focus — inside an iFrame that reads as the
+   page breaking, so this one is loud on purpose. */
+@media (max-width:768px){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),
+  select,textarea{font-size:16px!important}
+}
+/* Touch ergonomics: only lifts controls that have not set their own height. */
+@media (pointer:coarse){
+  button,[role="button"],summary{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* ── scrollbars: hidden everywhere, scrolling untouched ──────────────────
+   No visible bar on any surface. !important because several flows style
+   their own (.zone-body, .pane, .steps…) with a higher specificity than a
+   universal selector, and those would otherwise keep painting. Hiding the
+   bar does not affect wheel, trackpad, touch, keyboard or programmatic
+   scrolling — only the indicator is gone. */
+*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+</style>
+
+<script data-dcn-layer="bridge">
+/* ══ Demo Hub bridge · 10 Dec 2026 ══════════════════════════════════════════
    Opened from file://, every iframe gets an opaque origin, so the hub cannot
    touch this document and its reach-in Demo fill silently fails. The hub then
    asks over postMessage instead — this is the half that answers. Same code
-   serves http, so behaviour is identical either way. */
+   serves http, so behaviour is identical either way.
+
+   It also relays this flow's own chrome. A flow that declares
+   window.__decentroControls publishes those controls to the hub, which draws
+   them in its top control bar and sends the presenter's clicks back here. The
+   flow's own top bar stays hidden while it runs inside the hub, so there is
+   one controller on screen, never two. */
 (function(){
   if (window.__dcnBridge) return; window.__dcnBridge = 1;
 
@@ -1046,7 +1055,7 @@ document.addEventListener('click',function(e){
     [/amount|value|price/i,              '2499'],
     [/\bdate\b|dob|birth/i,              '1991-04-12'],
     [/\bname\b/i,                        'Rakesh Sharma'],
-    [/reference|ref ?id|order/i,         'DEC20261029001']
+    [/reference|ref ?id|order/i,         'DEC20261210001']
   ];
 
   function hint(el){
@@ -1055,7 +1064,7 @@ document.addEventListener('click',function(e){
     try{
       var lab = (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]')) || el.closest('label');
       if(lab) t += ' ' + lab.textContent;
-      var fld = el.closest('.fld,.field,.form-row,.b-field,.inp');
+      var fld = el.closest('.fld,.field,.form-row,.b-field,.inp,.fi');
       if(fld) t += ' ' + (fld.textContent || '').slice(0, 80);
     }catch(e){}
     return t;
@@ -1087,6 +1096,17 @@ document.addEventListener('click',function(e){
     if(el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false;
     var r = el.getBoundingClientRect();
     return r.width > 8 && r.height > 6;
+  }
+  function fillable(){
+    var n = 0;
+    Array.prototype.forEach.call(document.querySelectorAll(
+      'input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=file]),textarea'), function(el){
+      if(el.disabled || el.readOnly || (el.value || '').trim()) return;
+      var t = (el.getAttribute('type') || '').toLowerCase();
+      if(t === 'checkbox' || t === 'radio') return;
+      if(visible(el)) n++;
+    });
+    return n;
   }
 
   function fill(){
@@ -1126,6 +1146,47 @@ document.addEventListener('click',function(e){
     try{ parent.postMessage(msg, '*'); }catch(e){}
   }
 
+  /* ── this flow's own chrome, published to the hub's control bar ──────────
+     Each item is read live before publishing, so a segment shows the state
+     the flow is actually in rather than whatever it was at load. */
+  function controlSpec(){
+    var C = window.__decentroControls;
+    if(!C || !C.items || !C.items.length) return null;
+    var out = [];
+    C.items.forEach(function(it){
+      if(typeof it.when === 'function'){ try{ if(!it.when()) return; }catch(e){} }
+      var v = null;
+      if(typeof it.get === 'function'){ try{ v = it.get(); }catch(e){} }
+      out.push({id:it.id, kind:it.kind || 'button', label:it.label || it.id,
+                options:it.options || null, value:v});
+    });
+    return out;
+  }
+  function publishControls(){
+    var spec = controlSpec();
+    if(spec) send({type:'controls', items:spec});
+  }
+  function applyControl(id, value){
+    var C = window.__decentroControls;
+    if(!C || !C.items) return;
+    for(var i = 0; i < C.items.length; i++){
+      if(C.items[i].id !== id) continue;
+      try{ C.items[i].set && C.items[i].set(value); }catch(e){}
+      /* the flow may have moved on as a result — republish a beat later so the
+         bar reflects where it actually is, not where the click aimed */
+      setTimeout(publishControls, 220);
+      return;
+    }
+  }
+  /* A flow inside the hub hides its own top bar: the hub's bar replaces it. */
+  function hideOwnBar(){
+    var C = window.__decentroControls;
+    if(!C || !C.bar) return;
+    try{
+      document.querySelectorAll(C.bar).forEach(function(el){ el.style.display = 'none'; });
+    }catch(e){}
+  }
+
   addEventListener('message', function(ev){
     var d = ev.data;
     if(!d || d.source !== 'decentro-hub') return;
@@ -1137,24 +1198,31 @@ document.addEventListener('click',function(e){
         var total = (n < 0 || more < 0) ? -1 : n + (more > 0 ? more : 0);
         send({type:'fill-result', n: total});
       }, 260);
+      return;
     }
+    if(d.type === 'control'){ applyControl(d.id, d.value); return; }
+    if(d.type === 'embed'){ hideOwnBar(); publishControls(); return; }
+    if(d.type === 'controls?'){ publishControls(); return; }
   });
 
   addEventListener('keydown', function(e){ if(e.key === 'Escape') send({type:'escape'}); });
 
-  /* report the visible screen so the hub's backend trace follows along */
-  var lastScreen = null;
+  /* report the visible screen and how much is left to fill, so the hub's
+     backend trace follows along and its Demo fill button knows to nudge */
+  var lastScreen = null, lastFill = -1;
   function reportScreen(){
     var el = document.querySelector('.screen.active,.screen.on,[class*=screen].active,section.active');
     var id = el && el.id;
     if(id && id !== lastScreen){ lastScreen = id; send({type:'screen', screen:id}); }
+    var n = fillable();
+    if(n !== lastFill){ lastFill = n; send({type:'fillable', n:n}); }
   }
   setInterval(reportScreen, 400);
 
-  if(document.readyState === 'loading')
-    addEventListener('DOMContentLoaded', function(){ send({type:'ready'}); reportScreen(); });
-  else { send({type:'ready'}); reportScreen(); }
+  function boot(){ send({type:'ready'}); reportScreen(); publishControls(); }
+  if(document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
+
 </body>
 </html>

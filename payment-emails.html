@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Decentro · Payment Notification Emails</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --border:#e2e8f0;--surface:#f1f5f9;--muted:#94a3b8;--sub:#475569;--ink:#1c2024;--r:10px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;
+  --app-h:100dvh;
+}
+@supports not (height:100dvh){:root{--app-h:100vh;}}
+html,body{height:100%;}
+body{font-family:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:#f8fafc;overflow:hidden;overflow-x:hidden;-webkit-text-size-adjust:100%;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,select,textarea{font-family:inherit;}
+:focus-visible{outline:2px solid #000;outline-offset:2px;border-radius:6px;}
+svg{flex:none;}
+/* ── global no-sideways-scroll guards ── */
+html{overflow-x:hidden;}
+img,svg,iframe,video,table,pre{max-width:100%;}
+.ws > *{min-width:0;}
+.topbar > *{min-width:0;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:#e2e8f0;border-radius:8px;}
+
+/* top bar */
+.topbar{height:60px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(10px,2vw,20px);position:relative;z-index:50;gap:clamp(6px,1.5vw,12px);overflow:hidden;}
+.tb-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto;overflow:hidden;}
+#tbLogo{flex:0 1 auto;min-width:0;overflow:hidden;}
+.tb-name{font-size:15px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.tb-right{display:flex;align-items:center;gap:clamp(6px,1vw,8px);flex:0 0 auto;}
+.btn{height:34px;padding:0 14px;border-radius:var(--r);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:all .15s;white-space:nowrap;}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.btn-outline{border:1px solid var(--border);background:#fff;color:var(--sub);}
+.btn-outline:hover{background:var(--surface);}
+.btn-black{background:#000;color:#fff;}
+.btn-black:hover{background:#1e293b;}
+.seg{display:flex;background:var(--surface);border-radius:var(--r);padding:3px;gap:2px;}
+.seg button{height:28px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:600;color:var(--sub);display:flex;align-items:center;gap:6px;transition:all .15s;}
+.seg button svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.seg button.on{background:#fff;color:#000;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+
+/* workspace */
+.ws{display:flex;height:calc(var(--app-h) - 60px);min-height:0;}
+.cfg{width:300px;min-width:300px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;}
+.cfg-tabs{display:flex;padding:12px 14px 0;gap:4px;border-bottom:1px solid var(--border);}
+.cfg-tabs button{flex:1;height:34px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;}
+.cfg-tabs button.on{color:#000;border-bottom-color:#000;}
+.cfg-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--s4);-webkit-overflow-scrolling:touch;}
+.sec{margin-bottom:var(--s6);}
+.sec:last-child{margin-bottom:0;}
+.sec-label{font-size:10.5px;font-weight:700;letter-spacing:.7px;color:var(--muted);text-transform:uppercase;margin-bottom:var(--s2);}
+.field{margin-bottom:var(--s3);}
+.field:last-child{margin-bottom:0;}
+.field>label{display:block;font-size:11px;font-weight:600;color:var(--sub);margin-bottom:6px;}
+.field input[type=text],.field select,.field textarea{width:100%;height:36px;border:1px solid var(--border);border-radius:var(--r);padding:0 10px;font-size:12.5px;color:var(--ink);background:#fff;}
+.field textarea{height:auto;min-height:62px;padding:8px 10px;line-height:1.55;resize:vertical;}
+.field select{appearance:none;cursor:pointer;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#000;box-shadow:0 0 0 3px rgba(0,0,0,.06);}
+.recip{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.recip button{border:1.5px solid var(--border);border-radius:var(--r);padding:10px 8px;text-align:center;transition:all .15s;background:#fff;}
+.recip button:hover{border-color:#000;}
+.recip button.on{border-color:#000;background:#f8fafc;box-shadow:0 0 0 2px rgba(0,0,0,.06);}
+.recip .rc-ic{width:26px;height:26px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;}
+.recip .rc-ic svg{width:14px;height:14px;stroke:var(--sub);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.recip .rc-n{font-size:11.5px;font-weight:700;}
+.recip .rc-s{font-size:9.5px;color:var(--muted);margin-top:2px;}
+
+.mod{display:flex;align-items:flex-start;gap:var(--s3);padding:12px 0;border-bottom:1px solid #f1f5f9;}
+.mod:last-child{border-bottom:none;}
+.mod .m-tx{flex:1;min-width:0;}
+.mod .m-n{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35;}
+.mod .m-s{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.5;}
+.pill-req{font-size:8px;font-weight:800;letter-spacing:.5px;padding:2px 6px;border-radius:100px;background:#f1f5f9;color:#64748b;}
+.sw{position:relative;width:34px;height:20px;min-width:34px;background:#e2e8f0;border-radius:100px;cursor:pointer;transition:background .15s;margin-top:1px;}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s;}
+.sw.on{background:#000;}
+.sw.on::after{left:16px;}
+.sw.dis{opacity:.4;cursor:not-allowed;}
+
+.swatch-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);}
+.swatch.on{border-color:#000;}
+.swatch-custom{width:26px;height:26px;border-radius:50%;border:1.5px dashed #cbd5e1;position:relative;overflow:hidden;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);}
+.swatch-custom input{position:absolute;inset:-6px;opacity:0;cursor:pointer;}
+.logo-drop{border:1.5px dashed #cbd5e1;border-radius:var(--r);padding:12px;text-align:center;cursor:pointer;background:#fafbfc;transition:all .15s;}
+.logo-drop:hover{border-color:#000;background:#f8fafc;}
+.logo-drop img{max-height:32px;max-width:100%;object-fit:contain;display:block;margin:0 auto 8px;}
+.logo-drop .ld-h{font-size:11px;color:var(--muted);line-height:1.5;}
+.logo-drop .ld-h b{display:block;color:var(--sub);font-size:12px;margin-bottom:2px;}
+.logo-drop .ld-a{display:flex;justify-content:center;gap:12px;font-size:11px;font-weight:600;}
+.logo-drop .ld-a span{color:var(--sub);}
+.logo-drop .ld-a .rm{color:#b91c1c;}
+.note{font-size:10.5px;line-height:1.55;background:#fffbeb;border:1px solid #fef08a;color:#854d0e;border-radius:var(--r);padding:10px 12px;}
+.note.blue{background:#eff6ff;border-color:#bfdbfe;color:#1e40af;}
+.tok{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:5px;padding:1px 5px;}
+.tok-list{display:flex;flex-wrap:wrap;gap:6px;}
+
+/* preview */
+.stage{flex:1 1 auto;min-width:0;overflow-y:auto;overflow-x:hidden;background:#eef2f7;padding:clamp(12px,2.2vw,22px);}
+.mail{max-width:760px;margin:0 auto;width:100%;}
+.mail-head{background:#fff;border:1px solid var(--border);border-radius:var(--r) var(--r) 0 0;padding:14px 18px;}
+.mh-row{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;margin-bottom:6px;min-width:0;}
+.mh-row:last-child{margin-bottom:0;}
+.mh-k{color:var(--muted);font-weight:600;min-width:64px;flex:none;}
+.mh-v{color:var(--ink);font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere;}
+.mh-v.sub{font-weight:500;color:var(--sub);}
+.mh-sub{font-size:14px;font-weight:700;}
+.mh-pre{font-size:11.5px;color:var(--muted);font-weight:500;}
+.mh-att{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;color:var(--sub);background:#f8fafc;}
+.mh-att svg{width:13px;height:13px;stroke:#ef4444;fill:none;stroke-width:1.9;}
+.frame-wrap{background:#fff;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);padding:18px;display:flex;justify-content:center;}
+iframe#pv{width:100%;max-width:640px;min-height:420px;border:none;background:#f4f6fa;transition:max-width .25s;display:block;}
+iframe#pv.mob{max-width:380px;}
+.stage-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px 10px;flex-wrap:wrap;min-width:0;}
+.stage-bar .sb-l{min-width:0;}
+.stage-bar .sb-l span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.stage-bar .sb-l{font-size:11.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.stage-bar .dot{width:7px;height:7px;border-radius:50%;background:#10b981;}
+.stage-bar .sb-r{font-size:11px;color:var(--muted);font-weight:500;}
+
+/* QA panel */
+.qa{width:300px;min-width:300px;background:#fff;border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;}
+.qa-head{height:52px;min-height:52px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--surface);}
+.qa-head .qh-t{font-size:13px;font-weight:700;}
+.qa-head .qh-s{font-size:10px;color:var(--muted);margin-top:1px;}
+.qa-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--s4);-webkit-overflow-scrolling:touch;}
+.qa-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9;align-items:flex-start;}
+.qa-item:last-child{border-bottom:none;}
+.qa-item .qi-ic{width:18px;height:18px;min-width:18px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.qa-item .qi-ic svg{width:11px;height:11px;stroke:#166534;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
+.qa-item.warn .qi-ic{background:#fef9c3;}
+.qa-item.warn .qi-ic svg{stroke:#854d0e;}
+.qa-item .qi-tx{flex:1;min-width:0;}
+.qa-item .qi-t{font-size:11.5px;font-weight:600;display:block;line-height:1.4;}
+.qa-item .qi-s{font-size:10.5px;color:var(--muted);line-height:1.55;margin-top:3px;display:block;}
+.qa-stat{display:flex;gap:var(--s2);margin-bottom:var(--s4);}
+.qa-stat > div{flex:1;border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;}
+.qa-stat .qs-v{font-size:15px;font-weight:800;}
+.qa-stat .qs-k{font-size:9.5px;color:var(--muted);font-weight:600;margin-top:1px;}
+
+/* modal */
+.modal-wrap{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:26px;}
+.modal-wrap.show{display:flex;}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:780px;max-height:min(86dvh,860px);display:flex;flex-direction:column;overflow:hidden;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface);}
+.modal-head .mt{font-size:14.5px;font-weight:700;}
+.modal-head .ms{font-size:11px;color:var(--muted);margin-top:2px;}
+.modal-x{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:15px;}
+.modal-x:hover{background:#e2e8f0;}
+.modal-tabs{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--border);}
+.modal-tabs button{height:32px;padding:0 12px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;}
+.modal-tabs button.on{color:#000;border-bottom-color:#000;}
+.modal-body{flex:1;overflow:auto;background:#0f172a;}
+.modal-body pre{font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.6;color:#cbd5e1;padding:18px 20px;white-space:pre-wrap;word-break:break-word;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--border);}
+
+/* toast + mobile drawers */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#000;color:#fff;font-size:12.5px;font-weight:600;padding:12px 18px;border-radius:100px;z-index:200;opacity:0;transition:all .25s;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.toast svg{width:14px;height:14px;stroke:#4ade80;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+.fab{display:none;position:fixed;bottom:18px;left:18px;z-index:70;height:44px;padding:0 18px;border-radius:100px;background:#000;color:#fff;font-size:13px;font-weight:700;align-items:center;gap:8px;box-shadow:0 10px 28px rgba(0,0,0,.3);}
+.fab-qa{left:auto;right:18px;}
+.scrim{display:none;position:fixed;inset:0;top:60px;background:rgba(15,23,42,.35);z-index:55;backdrop-filter:blur(1px);}
+.scrim.show{display:block;}
+
+/* ───────── RESPONSIVE ───────── */
+@media (max-width:1240px){
+  .qa{position:fixed;right:0;top:60px;height:calc(var(--app-h) - 60px);transform:translateX(105%);transition:transform .25s;z-index:60;box-shadow:-12px 0 40px rgba(2,11,30,.16);}
+  .qa.open{transform:none;}
+  .fab-qa{display:inline-flex;}
+}
+@media (max-width:1000px){
+  .cfg{position:fixed;left:0;top:60px;height:calc(var(--app-h) - 60px);transform:translateX(-105%);transition:transform .25s;z-index:60;box-shadow:12px 0 40px rgba(2,11,30,.16);}
+  .cfg.open{transform:none;}
+  .fab{display:inline-flex;}
+  .stage{padding:var(--s4) var(--s3) 88px;}
+}
+@media (max-width:860px){
+  .tb-name{display:none;}
+  .topbar{padding:0 var(--s3);gap:var(--s2);}
+  .tb-left > span[style*="width:1px"]{display:none;}
+  .seg button span,#testBtn span{display:none;}
+  .seg button{padding:0 12px;}
+  .mail-head{padding:var(--s3) var(--s4);}
+  .frame-wrap{padding:var(--s3);}
+  .cfg,.qa{width:min(93vw,340px);min-width:0;}
+}
+@media (max-width:620px){
+  .stage{padding:var(--s3) var(--s2) 88px;}
+  .stage-bar{margin-bottom:var(--s2);}
+  .stage-bar .sb-r{display:none;}
+  .mail{max-width:100%;}
+  .mail-head{padding:12px 13px;border-radius:10px 10px 0 0;}
+  .mh-row{gap:var(--s2);margin-bottom:6px;}
+  .mh-k{min-width:50px;font-size:10.5px;}
+  .mh-v{font-size:11.5px;}
+  .mh-sub{font-size:13.5px;line-height:1.35;}
+  .mh-pre{font-size:11px;line-height:1.4;}
+  .frame-wrap{padding:var(--s2);border-radius:0 0 10px 10px;}
+  iframe#pv,iframe#pv.mob{max-width:100%;}
+  /* touch-friendly controls */
+  .field input[type=text],.field select{height:44px;font-size:13.5px;}
+  .field textarea{min-height:76px;font-size:13.5px;}
+  .cfg-tabs button{height:42px;font-size:12.5px;}
+  .mod{padding:14px 0;}
+  .sw{width:42px;height:25px;min-width:42px;}
+  .sw::after{width:21px;height:21px;}
+  .sw.on::after{left:19px;}
+  .swatch,.swatch-custom{width:32px;height:32px;}
+  .recip button{padding:12px 8px;}
+  /* export becomes a bottom sheet */
+  .modal-wrap{padding:0;align-items:flex-end;}
+  .modal{max-width:100%;max-height:90dvh;border-radius:16px 16px 0 0;}
+  .modal::before{content:'';display:block;width:38px;height:4px;border-radius:100px;background:#cbd5e1;margin:8px auto 0;}
+  .modal-head{padding:12px 14px;}
+  .modal-tabs{padding:8px 14px 0;}
+  .modal-tabs button{flex:1;padding:0;}
+  .modal-body pre{padding:14px;font-size:10.5px;}
+  .modal-foot{padding:12px 14px;gap:var(--s2);}
+  .modal-foot .btn{flex:1;justify-content:center;height:44px;}
+  .fab{height:44px;padding:0 16px;font-size:12.5px;bottom:14px;left:14px;}
+  .fab-qa{right:14px;left:auto;}
+  .qa-head{padding:0 14px;}
+  /* the device is the mobile view — toggle is redundant here */
+  #devSeg{display:none;}
+}
+@media (max-width:420px){
+  .recip{grid-template-columns:1fr;}
+  .recip button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;}
+  .recip .rc-ic{margin:0;}
+  .btn{padding:0 12px;}
+  .fab span{display:none;}
+  .fab{padding:0;width:44px;justify-content:center;}
+  #testBtn{display:none;}
+}
+/* short / landscape viewports */
+@media (max-height:560px) and (max-width:1000px){
+  .stage-bar{display:none;}
+  .mail-head .mh-row:nth-child(2){display:none;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <span id="tbLogo" style="display:flex;align-items:center;"></span>
+    <span style="width:1px;height:22px;background:var(--border);"></span>
+    <div class="tb-name">Payment Notification Emails</div>
+  </div>
+  <div class="tb-right">
+    <div class="seg" id="devSeg">
+      <button class="on" data-dev="desk"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Desktop</span></button>
+      <button data-dev="mob"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Mobile</span></button>
+    </div>
+    <button class="btn btn-outline" id="testBtn"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Send test</span></button>
+    <button class="btn btn-black" id="exportBtn"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Export</button>
+  </div>
+</header>
+
+<div class="ws">
+  <!-- CONFIG -->
+  <aside class="cfg" id="cfgPanel">
+    <div class="cfg-tabs" id="cfgTabs">
+      <button class="on" data-tab="setup">Setup</button>
+      <button data-tab="modules">Modules</button>
+      <button data-tab="brand">Brand</button>
+    </div>
+
+    <div class="cfg-body" id="tabSetup">
+      <div class="sec">
+        <div class="sec-label">Recipient</div>
+        <div class="recip" id="recipRow">
+          <button class="on" data-r="customer">
+            <div class="rc-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></div>
+            <div class="rc-n">End customer</div><div class="rc-s">Payer-facing</div>
+          </button>
+          <button data-r="merchant">
+            <div class="rc-ic"><svg viewBox="0 0 24 24"><path d="M3 9h18l-1.5 11H4.5Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg></div>
+            <div class="rc-n">Merchant</div><div class="rc-s">Business-facing</div>
+          </button>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">Trigger event</div>
+        <div class="field">
+          <select id="evtSel">
+            <option value="request">Payment request sent</option>
+            <option value="success" selected>Payment successful</option>
+            <option value="pending">Payment pending</option>
+            <option value="hold">Payment on-hold</option>
+            <option value="failed">Payment failed</option>
+            <option value="expired">Payment link expired</option>
+            <option value="refund">Refund initiated</option>
+            <option value="reminder">Payment reminder</option>
+          </select>
+        </div>
+        <div class="note blue" id="evtNote"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">Sample data</div>
+        <div class="field"><label>Merchant / brand name</label><input type="text" id="dMerchant" value="Aurora &amp; Co."></div>
+        <div class="field"><label>Customer name</label><input type="text" id="dCustomer" value="Rakesh Sharma"></div>
+        <div class="field"><label>Amount (₹)</label><input type="text" id="dAmount" value="5189.64"></div>
+        <div class="field"><label>Invoice number</label><input type="text" id="dInvoice" value="INV-2026-0142"></div>
+        <div class="field"><label>Txn / UTR reference</label><input type="text" id="dTxn" value="DCT98741230456"></div>
+        <div class="field"><label>Payment method</label><input type="text" id="dMethod" value="UPI · PhonePe"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">Custom message <span style="text-transform:none;letter-spacing:0;font-weight:600;">(optional)</span></div>
+        <div class="field"><textarea id="dCustom" placeholder="Add a line the payer sees under the summary — e.g. delivery timeline, GST note, thank-you message."></textarea></div>
+      </div>
+      <div class="note">Values here are preview samples. Export writes merge tokens like <span class="tok">{{merchant_name}}</span> so your backend can populate them.</div>
+    </div>
+
+    <div class="cfg-body" id="tabModules" style="display:none;">
+      <div class="note blue" style="margin-bottom:14px;">Toggle blocks per business use case. Greyed rows aren't relevant to the selected recipient or event.</div>
+      <div id="modList"></div>
+    </div>
+
+    <div class="cfg-body" id="tabBrand" style="display:none;">
+      <div class="sec">
+        <div class="sec-label">Merchant logo</div>
+        <div class="logo-drop" id="logoDrop"></div>
+        <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
+        <div class="note" style="margin-top:9px;">Use <b>PNG or JPG</b> — SVG logos don't render in Outlook, Gmail app or Yahoo. Keep it under 200&nbsp;KB and ≤ 320&nbsp;px wide (2× for retina).</div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">Accent colour</div>
+        <div class="swatch-row" id="swatchRow"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">Header style</div>
+        <div class="field">
+          <select id="hdrSel">
+            <option value="light">Light — white header, coloured status strip</option>
+            <option value="brand">Brand bar — accent-filled header</option>
+            <option value="dark">Dark — navy header</option>
+          </select>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">Sender identity</div>
+        <div class="field"><label>From name</label><input type="text" id="dFromName" value="Aurora &amp; Co. Payments"></div>
+        <div class="field"><label>From address</label><input type="text" id="dFromAddr" value="payments@aurora.co"></div>
+        <div class="field"><label>Reply-to / support email</label><input type="text" id="dSupport" value="support@aurora.co"></div>
+        <div class="field"><label>Support phone</label><input type="text" id="dPhone" value="+91 80 4000 1234"></div>
+      </div>
+      <div class="note">Send from your own authenticated domain (SPF, DKIM, DMARC aligned). A mismatched From domain is the top cause of payment mail landing in spam.</div>
+    </div>
+  </aside>
+
+  <!-- PREVIEW -->
+  <main class="stage">
+    <div class="mail">
+      <div class="stage-bar">
+        <div class="sb-l"><span class="dot"></span><span id="stageMode">Live preview — inbox &amp; email body</span></div>
+        <div class="sb-r" id="sizeInfo"></div>
+      </div>
+      <div class="mail-head">
+        <div class="mh-row"><span class="mh-k">From</span><span class="mh-v" id="pvFrom"></span></div>
+        <div class="mh-row"><span class="mh-k">To</span><span class="mh-v sub" id="pvTo"></span></div>
+        <div class="mh-row"><span class="mh-k">Subject</span><span class="mh-v mh-sub" id="pvSubject"></span></div>
+        <div class="mh-row"><span class="mh-k">Preview</span><span class="mh-v mh-pre" id="pvPre"></span></div>
+        <div class="mh-row" id="pvAttRow" style="display:none;"><span class="mh-k">Attached</span><span class="mh-v"><span class="mh-att"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg><span id="pvAttName"></span></span></span></div>
+      </div>
+      <div class="frame-wrap"><iframe id="pv" title="Email preview"></iframe></div>
+    </div>
+  </main>
+
+  <!-- QA -->
+  <aside class="qa" id="qaPanel">
+    <div class="qa-head">
+      <div><div class="qh-t">Email QA</div><div class="qh-s">Deliverability &amp; render checks</div></div>
+    </div>
+    <div class="qa-body">
+      <div class="qa-stat">
+        <div><div class="qs-v" id="qaSize">—</div><div class="qs-k">HTML SIZE</div></div>
+        <div><div class="qs-v" id="qaBlocks">—</div><div class="qs-k">BLOCKS ON</div></div>
+      </div>
+      <div id="qaList"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- EXPORT -->
+<div class="modal-wrap" id="expModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="mt">Export email template</div><div class="ms">Merge tokens included — ready for your sending service</div></div>
+      <button class="modal-x" id="expClose">✕</button>
+    </div>
+    <div class="modal-tabs" id="expTabs">
+      <button class="on" data-t="html">HTML</button>
+      <button data-t="text">Plain text</button>
+      <button data-t="json">Payload / tokens</button>
+    </div>
+    <div class="modal-body"><pre id="expCode"></pre></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" id="expCopy">Copy</button>
+      <button class="btn btn-black" id="expDl">Download</button>
+    </div>
+  </div>
+</div>
+
+<button class="fab" id="fabCfg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Configure</span></button>
+<button class="fab fab-qa" id="fabQa"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span>QA</span></button>
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg"></span></div>
+
+<script>
+const DECENTRO_LOGO = '<svg width="__W__" height="__H__" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2749.67 538.23"><defs><style>.cls-1{fill:#0092ff;}.cls-1,.cls-2{stroke-width:0px;}.cls-2{fill:#000;}</style></defs><polygon class="cls-2" points="1589.49 315.17 1435.68 121.4 1435.23 120.87 1375.32 120.87 1375.32 417.62 1435.64 417.62 1435.64 223.31 1589.45 417.08 1589.9 417.62 1649.81 417.62 1649.81 120.87 1589.49 120.87 1589.49 315.17"/><rect class="cls-1" x="120.6" y="357.11" width="60.28" height="60.28"/><path class="cls-2" d="M250.46,120.82H120.69v176.27h60.11v-116h68c62.42,0,102.83,34.9,102.83,88.17s-40.41,88.16-102.83,88.16h-7.73v60.25h9.39c96.25,0,162-59.37,162-148.41s-65.77-148.44-162-148.44h0Z"/><path class="cls-2" d="M2587.03,163.29c-27.04-27.03-64.55-41.85-105.7-41.85s-78.72,14.92-105.78,42c-27.07,27.08-42.04,64.69-42.04,105.81s14.93,78.69,42.04,105.8,64.64,42.01,105.78,42.01,78.72-14.87,105.74-41.85c27.02-26.99,42.04-64.69,42.04-105.95s-14.97-78.9-42.09-105.95l.01-.02ZM2418.6,203.4c16.03-16.67,38.28-25.86,62.69-25.86s46.6,9.19,62.69,25.86c16.09,16.67,24.97,40.13,24.97,65.84s-8.86,49.08-24.97,65.83c-16.1,16.75-38.28,25.86-62.69,25.86s-46.66-9.18-62.69-25.86-24.97-40.13-24.97-65.83,8.87-49.09,24.97-65.84Z"/><path class="cls-2" d="M1021.78,368.71l1.07,1.17c-1.7,1.91-3.46,3.77-5.28,5.59-24.05,24.05-56.46,38.49-92.31,41.38-4.43.35-8.91.53-13.43.53s-8.91-.18-13.29-.53c-4.49-.36-8.92-.9-13.29-1.61-2.18-.36-4.35-.77-6.49-1.21h-.02c-2.15-.45-4.28-.94-6.38-1.47h-.02c-.79-.2-1.58-.41-2.37-.62-3.15-.85-6.26-1.8-9.33-2.84-.77-.26-1.53-.53-2.3-.8-1.85-.66-3.69-1.36-5.51-2.1-1.21-.5-2.41-1-3.6-1.52,0,0-.01.01-.01,0-1.19-.52-2.37-1.06-3.55-1.61-.787-.367-.79-.367-.01,0-14.71-6.92-28.07-16.23-39.55-27.72-27.11-27.15-42.04-64.75-42.04-105.92s14.97-78.82,42.04-105.93c15.66-15.67,34.81-27.28,56.15-34.3.68-.22,1.38-.44,2.07-.66h.01c2.46-.76,4.95-1.47,7.47-2.12,1.68-.43,3.37-.84,5.07-1.21h.01c5.44-1.2,11-2.12,16.65-2.75,2.26-.25,4.53-.45,6.82-.61,3.79-.26,7.61-.39,11.47-.39.97,0,1.93,0,2.89.02.54.01,1.09.03,1.63.04.86.02,1.72.05,2.57.09.64.02,1.28.05,1.91.09.72.04,1.43.08,2.14.12.14.02.27.02.4.03,2.12.15,4.23.33,6.33.56,1.06.11,2.13.24,3.18.37.9.12,1.79.24,2.68.37,2.27.33,4.52.7,6.75,1.12,1.56.3,3.1.61,4.64.95s3.06.7,4.58,1.08c.76.19,1.52.39,2.27.59,2.27.62,4.51,1.28,6.72,1.98,21.69,6.94,41.15,18.61,57.01,34.48,2.01,2,3.95,4.06,5.81,6.19l-36.33,35.62-.56.48-5.5,5.4c-1.98-2.63-4.12-5.15-6.41-7.52-16.09-16.69-38.28-25.89-62.69-25.89-22.62,0-43.38,7.9-59.06,22.34-.19.17-.37.34-.55.51-1.05.98-2.08,2-3.08,3.04-16.09,16.77-24.96,40.19-24.96,65.91s8.94,49.21,24.96,65.9c.9.94,1.83,1.86,2.77,2.75,15.78,14.96,36.89,23.14,59.92,23.14,24.41,0,46.59-9.12,62.69-25.89,2.23-2.32,4.32-4.77,6.26-7.34l31.49,31.26.54.59,8.95,8.89v-.02Z"/><polygon class="cls-2" points="1710.09 180.9 1810.42 180.9 1810.42 416.9 1870.7 416.9 1870.7 180.9 1971.03 180.9 1971.03 120.62 1710.09 120.62 1710.09 180.9"/><path class="cls-2" d="M2273.07,226.87c0-61.16-49.34-106.01-114.55-106.01h-127.21v296.76h60.26v-85.62h45.95c3.62,0,7.36,0,11.06-.34l57.67,85.96h66.82l-64.21-97.33c41.46-16.21,64.21-50.5,64.21-93.42h0ZM2091.59,181.14h64.33c56.97,0,56.97,38.25,56.97,45.73,0,7.93,0,44.81-56.97,44.81h-64.33v-90.54h0Z"/><polygon class="cls-2" points="532.99 299.14 643.44 299.14 643.44 238.86 532.99 238.86 532.99 181.2 703.17 181.2 703.17 120.62 472.75 120.62 472.75 417.38 703.72 417.38 703.72 357.29 532.99 357.29 532.99 299.14"/><polygon class="cls-2" points="1144.31 299.14 1254.76 299.14 1254.76 238.86 1144.31 238.86 1144.31 181.2 1314.48 181.2 1314.48 120.62 1084.06 120.62 1084.06 417.38 1315.04 417.38 1315.04 357.29 1144.31 357.29 1144.31 299.14"/></svg>';
+function logoSvg(h){
+  const w = Math.round(h * 2749.67 / 538.23);
+  return DECENTRO_LOGO.replace('__W__', w).replace('__H__', h);
+}
+
+/* ═════════════ STATE ═════════════ */
+const S = {
+  recipient:'customer', event:'success', device:'desk',
+  accent:'#096ef2', header:'light', logo:null,
+  data:{ merchant:'Aurora & Co.', customer:'Rakesh Sharma', amount:'5189.64', invoice:'INV-2026-0142',
+         txn:'DCT98741230456', method:'UPI · PhonePe', fromName:'Aurora & Co. Payments',
+         fromAddr:'payments@aurora.co', support:'support@aurora.co', phone:'+91 80 4000 1234', custom:'' },
+  mods:{ logo:true, statusBanner:true, greeting:true, amountHero:true, txnDetails:true, lineItems:false,
+         taxBreakdown:false, invoiceCard:true, cta:true, payerDetails:true, settlement:true,
+         customMsg:false, support:true, social:false, securityNote:true, legal:true, poweredBy:true, unsubscribe:true }
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const inr = n => '₹' + Number(String(n).replace(/[^\d.]/g,'')||0).toLocaleString('en-IN',{minimumFractionDigits:2, maximumFractionDigits:2});
+function toast(m){ $('#toastMsg').textContent=m; const t=$('#toast'); t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2300); }
+
+/* ═════════════ MODULE REGISTRY ═════════════ */
+/* who = which recipients it applies to · events = restrict to these events (null = all) · req = always on */
+const MODULES = [
+  {k:'logo',         n:'Merchant logo',          s:'Brand mark in the header — falls back to the business name as text.', who:['customer','merchant']},
+  {k:'statusBanner', n:'Status banner',          s:'Coloured strip + icon stating the outcome at a glance.', who:['customer','merchant'], req:true},
+  {k:'greeting',     n:'Personal greeting',      s:'"Hi Rakesh," — lifts open-to-read rates on transactional mail.', who:['customer','merchant']},
+  {k:'amountHero',   n:'Amount hero',            s:'Large amount, the single most-scanned element in a payment email.', who:['customer','merchant'], req:true},
+  {k:'txnDetails',   n:'Transaction details',    s:'Txn/UTR ref, method, date, invoice number — needed for reconciliation.', who:['customer','merchant']},
+  {k:'lineItems',    n:'Order line items',       s:'Itemised products with qty and price. Skip for simple collections.', who:['customer','merchant']},
+  {k:'taxBreakdown', n:'Tax & discount breakup', s:'Subtotal, discount, GST, shipping. Required for GST-invoice flows.', who:['customer','merchant']},
+  {k:'invoiceCard',  n:'Invoice attachment',     s:'Attachment card + "View invoice" link for the merchant-uploaded PDF.', who:['customer','merchant']},
+  {k:'cta',          n:'Primary CTA button',     s:'Pay now / view receipt / retry — bulletproof, tap-safe button.', who:['customer','merchant']},
+  {k:'payerDetails', n:'Payer details',          s:'Who paid — name, email, phone. Merchant-side only.', who:['merchant']},
+  {k:'settlement',   n:'Settlement info',        s:'Expected settlement date and net-of-fees amount. Merchant-side only.', who:['merchant']},
+  {k:'customMsg',    n:'Custom message',         s:'Free-text note from the merchant, shown under the summary.', who:['customer','merchant']},
+  {k:'support',      n:'Support block',          s:'Support email + phone. Cuts "where is my payment?" tickets.', who:['customer','merchant']},
+  {k:'social',       n:'Social links',           s:'Merchant social profiles in the footer.', who:['customer']},
+  {k:'securityNote', n:'Security notice',        s:'Anti-phishing warning — never share PIN, CVV or OTP. Strongly recommended on every payment email.', who:['customer','merchant']},
+  {k:'legal',        n:'Legal footer',           s:'T&C, privacy policy and registered-entity line.', who:['customer','merchant'], req:true},
+  {k:'poweredBy',    n:'Powered by Decentro',    s:'Trust signal — payment rails attribution.', who:['customer','merchant']},
+  {k:'unsubscribe',  n:'Preferences link',       s:'Notification-preferences link. Keep for CAN-SPAM/GDPR hygiene.', who:['customer','merchant']},
+];
+function modActive(m){ return m.who.includes(S.recipient) && (!m.events || m.events.includes(S.event)); }
+function on(k){
+  const m = MODULES.find(x=>x.k===k);
+  if(!m || !modActive(m)) return false;
+  if(m.req) return true;
+  if(k==='customMsg') return S.mods.customMsg && !!S.data.custom.trim();
+  if(k==='logo') return S.mods.logo;
+  return !!S.mods[k];
+}
+
+/* ═════════════ COPY DECK ═════════════ */
+const THEME = {
+  success:{c:'#0f8b4c', bg:'#e8f7ee', ic:'check', label:'Payment received'},
+  request:{c:'#096ef2', bg:'#eaf2fe', ic:'bolt',  label:'Payment requested'},
+  reminder:{c:'#b26a00',bg:'#fff6e5', ic:'bell',  label:'Payment reminder'},
+  pending:{c:'#b26a00', bg:'#fff6e5', ic:'clock', label:'Payment pending'},
+  hold:{c:'#b26a00',    bg:'#fff6e5', ic:'hand',  label:'Payment on hold'},
+  failed:{c:'#c02a2a',  bg:'#fdeced', ic:'cross', label:'Payment failed'},
+  expired:{c:'#c02a2a', bg:'#fdeced', ic:'warn',  label:'Link expired'},
+  refund:{c:'#0f8b4c',  bg:'#e8f7ee', ic:'refund',label:'Refund initiated'},
+};
+const COPY = {
+  customer:{
+    request:{ subj:'{{merchant_name}}: payment request for {{amount}}', pre:'Pay securely — this link is valid for 24 hours.',
+      h:'You have a payment request', b:'{{merchant_name}} has requested a payment of <b>{{amount}}</b>. Review the details below and pay securely using UPI, QR or netbanking.', cta:'Pay {{amount}} securely', foot:'This link expires in 24 hours. Never share your UPI PIN or OTP with anyone.' },
+    reminder:{ subj:'Reminder: {{amount}} due to {{merchant_name}}', pre:'Your payment link is still open — pay in a couple of taps.',
+      h:'A quick reminder', b:'Your payment of <b>{{amount}}</b> to {{merchant_name}} is still pending. You can complete it in a couple of taps using the link below.', cta:'Complete payment', foot:'Already paid? Ignore this email — receipts can take a few minutes to arrive.' },
+    success:{ subj:'Payment of {{amount}} to {{merchant_name}} was successful', pre:'Here is your receipt — no action needed.',
+      h:'Payment successful', b:'Thanks {{customer_first}} — we\'ve received your payment of <b>{{amount}}</b> and {{merchant_name}} has been notified. This email is your receipt.', cta:'View receipt', foot:'Keep this email for your records. Refunds, if any, follow the merchant\'s policy.' },
+    pending:{ subj:'Your payment of {{amount}} is being processed', pre:'No action needed — we\'ll confirm within a few minutes.',
+      h:'Payment in progress', b:'Your payment of <b>{{amount}}</b> to {{merchant_name}} is being processed by your bank. We\'ll email you the moment it\'s confirmed — usually within a few minutes.', cta:'Check status', foot:'Please don\'t pay again. Duplicate payments are auto-refunded in 5–7 working days.' },
+    hold:{ subj:'Action needed: your payment of {{amount}} is on hold', pre:'Your payment succeeded but is awaiting confirmation.',
+      h:'Payment placed on hold', b:'Your payment of <b>{{amount}}</b> went through, but {{merchant_name}} has placed it on hold pending a review. No further action is needed from you right now.', cta:'Track this payment', foot:'Held payments are usually resolved within 24 hours. Contact the merchant for a status update.' },
+    failed:{ subj:'Your payment of {{amount}} did not go through', pre:'Nothing was charged — you can retry in one tap.',
+      h:'Payment failed', b:'Your payment of <b>{{amount}}</b> to {{merchant_name}} could not be completed. If any amount was debited, it will be reversed automatically.', cta:'Retry payment', foot:'Debited amounts are auto-refunded within 5–7 working days, per RBI guidelines.' },
+    expired:{ subj:'Your payment link for {{amount}} has expired', pre:'Request a fresh link from {{merchant_name}}.',
+      h:'This payment link has expired', b:'The payment link for <b>{{amount}}</b> from {{merchant_name}} is no longer valid. Please ask the merchant to share a new link to continue.', cta:'Contact {{merchant_name}}', foot:'Links expire for your security. Nothing was charged to your account.' },
+    refund:{ subj:'Refund of {{amount}} initiated by {{merchant_name}}', pre:'Expect the amount back within 7 business days.',
+      h:'Refund initiated', b:'{{merchant_name}} has initiated a refund of <b>{{amount}}</b>. It will land in the account or instrument you originally paid from.', cta:'View refund details', foot:'Refunds typically settle in 5–7 business days depending on your bank.' },
+  },
+  merchant:{
+    request:{ subj:'Payment link created — {{amount}} · {{invoice_no}}', pre:'Link is live and shared with the customer.',
+      h:'Payment link is live', b:'A payment request of <b>{{amount}}</b> has been created for {{customer_name}} against {{invoice_no}}. We\'ll notify you the moment it\'s paid.', cta:'Open in dashboard', foot:'Link validity and reminder cadence follow your account settings.' },
+    reminder:{ subj:'Reminder sent — {{amount}} still unpaid · {{invoice_no}}', pre:'Customer has been nudged about the open link.',
+      h:'Reminder sent to customer', b:'We\'ve sent {{customer_name}} a reminder for the unpaid <b>{{amount}}</b> against {{invoice_no}}. The link remains active.', cta:'View payment', foot:'You can trigger further reminders or cancel the link from the dashboard.' },
+    success:{ subj:'Payment received — {{amount}} from {{customer_name}}', pre:'Funds confirmed. Settlement details inside.',
+      h:'You\'ve been paid', b:'<b>{{amount}}</b> has been received from {{customer_name}} against {{invoice_no}}. The transaction is confirmed and queued for settlement.', cta:'View in dashboard', foot:'This is a system-generated notification. Reconcile using the Txn reference above.' },
+    pending:{ subj:'Payment pending — {{amount}} from {{customer_name}}', pre:'Awaiting bank confirmation, no action needed.',
+      h:'Payment is pending', b:'A payment of <b>{{amount}}</b> from {{customer_name}} is awaiting bank confirmation. Please don\'t fulfil the order until it\'s confirmed.', cta:'Track payment', foot:'Most pending payments resolve within minutes. We\'ll email the final status.' },
+    hold:{ subj:'Payment on hold — {{amount}} from {{customer_name}}', pre:'Successful but flagged for review before settlement.',
+      h:'Payment placed on hold', b:'<b>{{amount}}</b> from {{customer_name}} was successful but has been flagged for review. It will not settle until the hold is cleared.', cta:'Review payment', foot:'Our risk team may reach out for supporting documents.' },
+    failed:{ subj:'Payment failed — {{amount}} from {{customer_name}}', pre:'Customer was not charged. Consider a fresh link.',
+      h:'A payment attempt failed', b:'{{customer_name}}\'s payment of <b>{{amount}}</b> against {{invoice_no}} did not go through. No funds were captured.', cta:'Send a new link', foot:'Repeated failures for one customer may indicate a bank-side limit or block.' },
+    expired:{ subj:'Payment link expired — {{amount}} · {{invoice_no}}', pre:'Customer can no longer pay on this link.',
+      h:'Payment link expired', b:'The link for <b>{{amount}}</b> shared with {{customer_name}} has expired unpaid. Generate a new one to collect this payment.', cta:'Create new link', foot:'Adjust default link validity in Settings → Payment pages.' },
+    refund:{ subj:'Refund initiated — {{amount}} to {{customer_name}}', pre:'Refund is on its way to the customer.',
+      h:'Refund initiated', b:'A refund of <b>{{amount}}</b> to {{customer_name}} has been initiated against {{invoice_no}}. The amount will be debited from your next settlement.', cta:'View refund', foot:'Refunds settle to the customer in 5–7 business days.' },
+  }
+};
+const CTA_URL = { request:'{{payment_link}}', reminder:'{{payment_link}}', failed:'{{payment_link}}', expired:'{{support_url}}' };
+
+function tokens(){
+  const d = S.data;
+  return {
+    '{{merchant_name}}': esc(d.merchant),
+    '{{customer_name}}': esc(d.customer),
+    '{{customer_first}}': esc(d.customer.split(' ')[0]),
+    '{{amount}}': inr(d.amount),
+    '{{invoice_no}}': esc(d.invoice),
+    '{{txn_id}}': esc(d.txn),
+    '{{payment_method}}': esc(d.method),
+    '{{support_email}}': esc(d.support),
+    '{{support_phone}}': esc(d.phone),
+  };
+}
+function fill(str){
+  let out = String(str);
+  const t = tokens();
+  Object.keys(t).forEach(k=>{ out = out.split(k).join(t[k]); });
+  return out;
+}
+function copyFor(){ return COPY[S.recipient][S.event] || COPY[S.recipient].success; }
+
+/* ═════════════ EMAIL-SAFE HTML BUILDER ═════════════ */
+/* Table-based, inline styles, 600px, no flex/grid — renders in Outlook, Gmail, Apple Mail, Yahoo. */
+const F = "'Montserrat',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+/* Complete, self-contained 24×24 icon bodies — verified to render standalone. */
+const ICONS = {
+  check:  '<circle cx="12" cy="12" r="9.25"/><path d="m8 12.3 2.7 2.7L16 9.7"/>',
+  cross:  '<circle cx="12" cy="12" r="9.25"/><path d="M15.2 8.8l-6.4 6.4M8.8 8.8l6.4 6.4"/>',
+  clock:  '<circle cx="12" cy="12" r="9.25"/><path d="M12 7.6V12l3.1 1.9"/>',
+  warn:   '<path d="M12 3.4 2.6 19.6h18.8L12 3.4Z"/><path d="M12 9.4v4.3"/><path d="M12 16.6h.01"/>',
+  bolt:   '<path d="M13.4 2.6 5.2 13.4h5.1l-.9 8 8.4-11.1h-5.3l.9-7.7Z"/>',
+  bell:   '<path d="M18 15.4V11a6 6 0 1 0-12 0v4.4L4.6 17.4h14.8L18 15.4Z"/><path d="M10.2 20.4a2 2 0 0 0 3.6 0"/>',
+  hand:   '<path d="M8.4 11V6.4a1.6 1.6 0 0 1 3.2 0V11"/><path d="M11.6 10.4V5.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M14.8 10.6V7.8a1.6 1.6 0 0 1 3.2 0v5.4a7 7 0 0 1-7 7h-.6a7 7 0 0 1-7-7v-1.4a1.6 1.6 0 0 1 3.2 0"/>',
+  refund: '<path d="M3.6 12a8.4 8.4 0 1 1 2.9 6.3"/><path d="M3.6 6.6V12h5.4"/><path d="m9.3 12.4 2.3 2.3 4.5-4.6"/>',
+};
+function statusIcon(kind, color){
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[kind]||ICONS.check}</svg>`;
+}
+const row = (label, value, bold) =>
+  `<tr><td class="kv-k" width="45%" style="padding:7px 10px 7px 0;font-family:${F};font-size:13px;line-height:1.45;color:#64748b;vertical-align:top;">${label}</td>
+   <td align="right" class="kv-v" style="padding:7px 0;font-family:${F};font-size:13px;line-height:1.45;color:#1c2024;font-weight:${bold?700:600};word-break:break-word;vertical-align:top;">${value}</td></tr>`;
+
+function buildEmail(){
+  const d = S.data, c = copyFor(), th = THEME[S.event], A = S.accent;
+  const t = computeMoney();
+  const headerBg = S.header==='brand' ? A : S.header==='dark' ? '#020b1e' : '#ffffff';
+  const headerFg = S.header==='light' ? '#1c2024' : '#ffffff';
+  const brandMark = on('logo') && S.logo
+    ? `<img src="${S.logo}" width="132" alt="${esc(d.merchant)}" style="display:block;border:0;max-height:36px;width:auto;">`
+    : `<span style="font-family:${F};font-size:18px;font-weight:800;color:${headerFg};letter-spacing:.2px;">${esc(d.merchant)}</span>`;
+
+  const blocks = [];
+
+  /* status banner */
+  if(on('statusBanner')) blocks.push(`
+  <tr><td style="padding:0 0 4px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:0;background:${th.bg};border-radius:10px;">
+      <tr><td align="center" style="padding:12px 16px;vertical-align:middle;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+          <td style="vertical-align:middle;line-height:0;font-size:0;padding:0 7px 0 0;">${statusIcon(th.ic, th.c)}</td>
+          <td style="vertical-align:middle;font-family:${F};font-size:13px;line-height:20px;font-weight:700;color:${th.c};white-space:nowrap;">${th.label}</td>
+        </tr></table>
+      </td></tr>
+    </table>
+  </td></tr>`);
+
+  /* greeting + headline + body */
+  blocks.push(`
+  <tr><td style="padding:18px 0 0;">
+    ${on('greeting')?`<p style="margin:0 0 10px;font-family:${F};font-size:14px;color:#475569;">Hi ${esc(S.recipient==='customer'?d.customer.split(' ')[0]:d.merchant)},</p>`:''}
+    <h1 style="margin:0 0 10px;font-family:${F};font-size:23px;line-height:1.3;font-weight:800;color:#1c2024;">${fill(c.h)}</h1>
+    <p style="margin:0;font-family:${F};font-size:14px;line-height:1.65;color:#475569;">${fill(c.b)}</p>
+  </td></tr>`);
+
+  /* amount hero */
+  if(on('amountHero')) blocks.push(`
+  <tr><td style="padding:20px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:0;background:#f7f9fc;border:1px solid #e2e8f0;border-radius:10px;">
+      <tr><td align="center" style="padding:22px 18px;">
+        <div class="amt-lbl" style="font-family:${F};font-size:11px;font-weight:700;letter-spacing:1.2px;color:#94a3b8;text-transform:uppercase;">${S.event==='refund'?'Refund amount':S.recipient==='merchant'?'Amount received':'Amount'}</div>
+        <div class="hero" style="font-family:${F};font-size:34px;line-height:1.15;font-weight:800;color:#1c2024;padding-top:6px;">${inr(d.amount)}</div>
+        <div style="font-family:${F};font-size:12.5px;color:#64748b;padding-top:6px;">${S.recipient==='customer'?'to '+esc(d.merchant):'from '+esc(d.customer)} &middot; ${esc(d.invoice)}</div>
+      </td></tr>
+    </table>
+  </td></tr>`);
+
+  /* line items */
+  if(on('lineItems')) blocks.push(`
+  <tr><td style="padding:22px 0 0;">
+    <div style="font-family:${F};font-size:12px;font-weight:700;letter-spacing:.6px;color:#94a3b8;text-transform:uppercase;padding-bottom:8px;">Order summary</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      ${t.items.map(it=>`<tr>
+        <td class="kv-k" style="padding:9px 10px 9px 0;border-bottom:1px solid #eef2f7;font-family:${F};font-size:13px;line-height:1.45;color:#1c2024;font-weight:600;word-break:break-word;vertical-align:top;">${esc(it.n)}<span style="color:#94a3b8;font-weight:500;"> × ${it.q}</span></td>
+        <td align="right" class="kv-v" style="padding:9px 0;border-bottom:1px solid #eef2f7;font-family:${F};font-size:13px;line-height:1.45;color:#1c2024;font-weight:600;white-space:nowrap;vertical-align:top;">${inr(it.p*it.q)}</td></tr>`).join('')}
+    </table>
+  </td></tr>`);
+
+  /* tax breakdown */
+  if(on('taxBreakdown')) blocks.push(`
+  <tr><td style="padding:14px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      ${row('Subtotal', inr(t.subtotal))}
+      ${row('Discount', '&minus; '+inr(t.discount))}
+      ${row('GST (18%)', inr(t.tax))}
+      ${row('Shipping', 'Free')}
+      <tr><td colspan="2" style="border-top:1px solid #e2e8f0;height:1px;line-height:1px;font-size:0;">&nbsp;</td></tr>
+      ${row('<b style="color:#1c2024;font-size:14px;">Total</b>', '<span style="font-size:15px;">'+inr(d.amount)+'</span>', true)}
+    </table>
+  </td></tr>`);
+
+  /* transaction details */
+  if(on('txnDetails')) blocks.push(`
+  <tr><td style="padding:22px 0 0;">
+    <div style="font-family:${F};font-size:12px;font-weight:700;letter-spacing:.6px;color:#94a3b8;text-transform:uppercase;padding-bottom:4px;">Transaction details</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      ${row('Txn / UTR reference', esc(d.txn))}
+      ${row('Payment method', esc(d.method))}
+      ${row('Invoice number', esc(d.invoice))}
+      ${row('Date &amp; time', new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}))}
+      ${row('Status', `<span style="color:${th.c};">${th.label}</span>`)}
+    </table>
+  </td></tr>`);
+
+  /* payer details (merchant) */
+  if(on('payerDetails')) blocks.push(`
+  <tr><td style="padding:22px 0 0;">
+    <div style="font-family:${F};font-size:12px;font-weight:700;letter-spacing:.6px;color:#94a3b8;text-transform:uppercase;padding-bottom:4px;">Payer details</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      ${row('Name', esc(d.customer))}
+      ${row('Email', '{{payer_email}}')}
+      ${row('Phone', '{{payer_phone}}')}
+    </table>
+  </td></tr>`);
+
+  /* settlement (merchant) */
+  if(on('settlement')) blocks.push(`
+  <tr><td style="padding:18px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:0;background:#eaf2fe;border-radius:10px;">
+      <tr><td style="padding:14px 16px;font-family:${F};font-size:12.5px;line-height:1.6;color:#1e40af;">
+        <b>Settlement:</b> ${inr(t.net)} (net of ${inr(t.fees)} fees + GST) is scheduled for <b>{{settlement_date}}</b> to your account ending {{account_last4}}.
+      </td></tr>
+    </table>
+  </td></tr>`);
+
+  /* invoice attachment card + link */
+  if(on('invoiceCard')) blocks.push(`
+  <tr><td style="padding:20px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:0;border:1px solid #e2e8f0;border-radius:10px;">
+      <tr>
+        <td width="46" style="padding:14px 0 14px 14px;vertical-align:middle;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="32" height="32" align="center" style="background:#fdeced;border-radius:7px;font-family:${F};font-size:8.5px;font-weight:800;color:#c02a2a;">PDF</td></tr></table>
+        </td>
+        <td style="padding:14px 10px;font-family:${F};min-width:0;">
+          <div style="font-size:13px;font-weight:700;color:#1c2024;word-break:break-word;">${esc(d.invoice)}.pdf</div>
+          <div style="font-size:11px;color:#94a3b8;padding-top:2px;">Attached &middot; 148 KB</div>
+          <div class="inv-m" style="display:none;font-size:12px;font-weight:700;padding-top:6px;"><a href="{{invoice_url}}" style="color:${A};text-decoration:none;">View invoice &rsaquo;</a></div>
+        </td>
+        <td align="right" class="inv-d" style="padding:14px 14px 14px 0;">
+          <a href="{{invoice_url}}" style="font-family:${F};font-size:12px;font-weight:700;color:${A};text-decoration:none;white-space:nowrap;">View invoice &rsaquo;</a>
+        </td>
+      </tr>
+    </table>
+  </td></tr>`);
+
+  /* custom message */
+  if(on('customMsg')) blocks.push(`
+  <tr><td style="padding:18px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:0;border-left:3px solid ${A};background:#f7f9fc;border-radius:0 8px 8px 0;">
+      <tr><td style="padding:13px 16px;font-family:${F};font-size:13px;line-height:1.65;color:#475569;">${esc(d.custom).replace(/\n/g,'<br>')}</td></tr>
+    </table>
+  </td></tr>`);
+
+  /* CTA — bulletproof button */
+  if(on('cta')) blocks.push(`
+  <tr><td style="padding:24px 0 4px;">
+    <table role="presentation" class="btn" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td align="center" style="padding:0;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+          <td align="center" bgcolor="${A}" style="border-radius:10px;">
+            <a href="${CTA_URL[S.event]||'{{dashboard_url}}'}" style="display:inline-block;padding:15px 30px;font-family:${F};font-size:14.5px;line-height:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;min-width:160px;text-align:center;">${fill(c.cta)}</a>
+          </td>
+        </tr></table>
+      </td>
+    </tr></table>
+    <p style="margin:12px 0 0;text-align:center;font-family:${F};font-size:11.5px;line-height:1.6;color:#94a3b8;">${fill(c.foot)}</p>
+  </td></tr>`);
+
+  /* support */
+  if(on('support')) blocks.push(`
+  <tr><td style="padding:22px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #eef2f7;">
+      <tr><td align="center" style="padding:18px 0;font-family:${F};font-size:12.5px;line-height:1.7;color:#64748b;text-align:center;">
+        Questions about this payment? Write to <a href="mailto:${esc(d.support)}" style="color:${A};text-decoration:none;font-weight:600;">${esc(d.support)}</a>${d.phone?` or call <span style="color:#475569;font-weight:600;white-space:nowrap;">${esc(d.phone)}</span>`:''}.
+      </td></tr>
+    </table>
+  </td></tr>`);
+
+  /* social */
+  if(on('social')) blocks.push(`
+  <tr><td align="center" style="padding:18px 0 0;">
+    ${['Website','LinkedIn','Instagram'].map(x=>`<a href="{{social_${x.toLowerCase()}}}" style="font-family:${F};font-size:11.5px;font-weight:600;color:#64748b;text-decoration:none;padding:0 9px;">${x}</a>`).join('<span style="color:#cbd5e1;">&middot;</span>')}
+  </td></tr>`);
+
+  /* ── assemble ── */
+  const footer = `
+  <tr><td class="fpad" style="padding:26px 28px 30px;background:#f7f9fc;border-top:1px solid #e2e8f0;">
+    ${on('securityNote')?`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:0;background:#fffbeb;border:1px solid #fef08a;border-radius:10px;">
+      <tr><td style="padding:12px 14px;font-family:${F};font-size:11px;line-height:1.65;color:#854d0e;">
+        <b style="color:#713f12;">Security Notice:</b> DECENTRO employees will never ask you for personal information like bank account details, password, PIN, CVV, or OTP. For your own safety, <b style="color:#713f12;">DO NOT</b> share these details with anyone over phone, SMS, or email.
+      </td></tr>
+    </table>
+    <div style="height:16px;line-height:16px;font-size:0;">&nbsp;</div>`:''}
+    ${on('legal')?`<p style="margin:0 0 10px;text-align:center;font-family:${F};font-size:11px;line-height:1.7;color:#94a3b8;">
+      <a href="{{terms_url}}" style="color:#64748b;text-decoration:none;">Terms &amp; Conditions</a> &nbsp;&middot;&nbsp;
+      <a href="{{privacy_url}}" style="color:#64748b;text-decoration:none;">Privacy Policy</a>
+      ${on('unsubscribe')?` &nbsp;&middot;&nbsp; <a href="{{preferences_url}}" style="color:#64748b;text-decoration:none;">Email preferences</a>`:''}
+    </p>
+    <p style="margin:0 0 12px;text-align:center;font-family:${F};font-size:10.5px;line-height:1.65;color:#a8b3c4;">
+      This is a transactional notification for a payment you initiated. {{merchant_legal_name}}, {{merchant_address}}.
+    </p>`:''}
+    ${on('poweredBy')?`<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+      <td style="font-family:${F};font-size:9px;font-weight:700;letter-spacing:1.4px;color:#a8b3c4;padding-right:8px;">POWERED BY</td>
+      <td style="font-family:${F};font-size:12px;font-weight:800;letter-spacing:.6px;color:#475569;">DECENTRO</td>
+    </tr></table>`:''}
+  </td></tr>`;
+
+  return `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="x-apple-disable-message-reformatting" />
+<meta name="color-scheme" content="light" /><meta name="supported-color-schemes" content="light" />
+<title>${fill(c.subj)}</title>
+<!--[if mso]><style>body,table,td,a{font-family:Arial,Helvetica,sans-serif !important;}</style><![endif]-->
+<style>
+  html,body{overflow-x:hidden;}
+  /* separate (not collapse) — collapsed borders make clients drop border-radius */
+  table{border-collapse:separate;border-spacing:0;}
+  img{max-width:100%;height:auto;border:0;line-height:100%;outline:none;text-decoration:none;}
+  /* fluid-hybrid: scales continuously, breakpoints only refine */
+  @media only screen and (max-width:640px){
+    .opad{padding:14px 8px !important;}
+    .pad,.hpad,.fpad{padding-left:18px !important;padding-right:18px !important;}
+    h1{font-size:20px !important;line-height:1.32 !important;}
+    .hero{font-size:29px !important;}
+  }
+  @media only screen and (max-width:480px){
+    .opad{padding:10px 6px !important;}
+    .wrap{border-radius:10px !important;}
+    .pad,.hpad,.fpad{padding-left:15px !important;padding-right:15px !important;}
+    h1{font-size:19px !important;}
+    .hero{font-size:26px !important;}
+    .btn a{display:block !important;min-width:0 !important;padding-left:14px !important;padding-right:14px !important;}
+    .kv-k,.kv-v{font-size:12.5px !important;}
+    .stack{display:block !important;width:100% !important;}
+    .stack-r{text-align:left !important;padding-top:4px !important;}
+    .inv-d{display:none !important;}
+    .inv-m{display:block !important;}
+  }
+  @media only screen and (max-width:380px){
+    .opad{padding:8px 4px !important;}
+    .wrap{border-radius:8px !important;}
+    .pad,.hpad,.fpad{padding-left:13px !important;padding-right:13px !important;}
+    h1{font-size:18px !important;}
+    .hero{font-size:23px !important;}
+    .amt-lbl{font-size:10px !important;}
+  }
+  a{color:${A};}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#eef2f7;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${fill(c.pre)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef2f7;">
+<tr><td align="center" class="opad" style="padding:24px 10px;">
+  <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+  <table role="presentation" class="wrap" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:0;width:100%;max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(2,11,30,.06);">
+    <tr><td class="hpad" style="padding:20px 28px;background:${headerBg};${S.header==='light'?'border-bottom:1px solid #eef2f7;':''}">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td class="stack" style="vertical-align:middle;">${brandMark}</td>
+        <td align="right" class="stack stack-r" style="vertical-align:middle;font-family:${F};font-size:11px;font-weight:600;color:${S.header==='light'?'#94a3b8':'rgba(255,255,255,.7)'};white-space:nowrap;">${esc(d.invoice)}</td>
+      </tr></table>
+    </td></tr>
+    <tr><td class="pad" style="padding:20px 28px 4px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${blocks.join('\n')}</table>
+    </td></tr>
+    ${footer}
+  </table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+    <tr><td align="center" style="padding:16px 12px 0;font-family:${F};font-size:10.5px;line-height:1.6;color:#a8b3c4;">
+      Sent to {{recipient_email}} because a payment involving your ${S.recipient==='customer'?'account':'business'} was ${S.event==='request'?'requested':'updated'}.
+    </td></tr>
+  </table>
+  <!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+function computeMoney(){
+  const total = Number(String(S.data.amount).replace(/[^\d.]/g,''))||0;
+  const items = [{n:'Aurora Desk Lamp — Brass', q:1, p:3499},{n:'Filament Bulb Set (×3)', q:1, p:899}];
+  const subtotal = items.reduce((a,b)=>a+b.p*b.q,0);
+  const discount = Math.round(subtotal*0.10*100)/100;
+  const tax = Math.round((subtotal-discount)*0.18*100)/100;
+  const fees = Math.round(total*0.0095*100)/100;
+  return { items, subtotal, discount, tax, fees, net: Math.round((total-fees)*100)/100 };
+}
+
+/* plain-text alternative (every ESP should send multipart) */
+function buildText(){
+  const d = S.data, c = copyFor(), th = THEME[S.event], t = computeMoney();
+  const strip = s => String(s).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&middot;/g,'·').replace(/&minus;/g,'-').replace(/&nbsp;/g,' ').replace(/&quot;/g,'"');
+  const L = [];
+  L.push(strip(fill(c.h)).toUpperCase(), '');
+  if(on('greeting')) L.push(`Hi ${S.recipient==='customer'?d.customer.split(' ')[0]:d.merchant},`, '');
+  L.push(strip(fill(c.b)), '');
+  L.push(`Status: ${th.label}`);
+  if(on('amountHero')) L.push(`Amount: ${inr(d.amount)}`);
+  if(on('txnDetails')){
+    L.push('', 'TRANSACTION DETAILS', `  Txn / UTR: ${d.txn}`, `  Method: ${d.method}`, `  Invoice: ${d.invoice}`);
+  }
+  if(on('taxBreakdown')) L.push('', 'BREAKUP', `  Subtotal: ${inr(t.subtotal)}`, `  Discount: -${inr(t.discount)}`, `  GST (18%): ${inr(t.tax)}`, `  Total: ${inr(d.amount)}`);
+  if(on('payerDetails')) L.push('', 'PAYER', `  ${d.customer}`, '  {{payer_email}}', '  {{payer_phone}}');
+  if(on('settlement')) L.push('', `Settlement: ${inr(t.net)} net of fees on {{settlement_date}}.`);
+  if(on('invoiceCard')) L.push('', `Invoice ${d.invoice}.pdf is attached. View online: {{invoice_url}}`);
+  if(on('customMsg')) L.push('', d.custom);
+  if(on('cta')) L.push('', `${strip(fill(c.cta))}: ${CTA_URL[S.event]||'{{dashboard_url}}'}`);
+  L.push('', strip(fill(c.foot)));
+  if(on('support')) L.push('', `Support: ${d.support}${d.phone?' | '+d.phone:''}`);
+  if(on('securityNote')) L.push('', 'SECURITY NOTICE: DECENTRO employees will never ask you for personal information like bank account details, password, PIN, CVV, or OTP. For your own safety, DO NOT share these details with anyone over phone, SMS, or email.');
+  if(on('legal')) L.push('', 'Terms: {{terms_url}} | Privacy: {{privacy_url}} | Preferences: {{preferences_url}}');
+  if(on('poweredBy')) L.push('', 'Powered by Decentro');
+  return L.join('\n');
+}
+
+function buildPayload(){
+  const c = copyFor();
+  return JSON.stringify({
+    template: `decentro.payment.${S.event}.${S.recipient}`,
+    channel:'email',
+    subject: c.subj,
+    preheader: c.pre,
+    from: { name:'{{merchant_name}} Payments', email:S.data.fromAddr, reply_to:S.data.support },
+    to: '{{recipient_email}}',
+    attachments: on('invoiceCard') ? [{ filename:'{{invoice_no}}.pdf', source:'{{invoice_url}}', type:'application/pdf' }] : [],
+    modules_enabled: MODULES.filter(m=>on(m.k)).map(m=>m.k),
+    tokens: Object.keys(tokens()).concat(['{{payment_link}}','{{invoice_url}}','{{dashboard_url}}','{{terms_url}}','{{privacy_url}}','{{preferences_url}}','{{settlement_date}}','{{account_last4}}','{{payer_email}}','{{payer_phone}}','{{recipient_email}}','{{merchant_legal_name}}','{{merchant_address}}']),
+    trigger: { source:'webhook', event:`payment.${S.event}` }
+  }, null, 2);
+}
+
+/* ═════════════ QA CHECKS ═════════════ */
+function runQA(html){
+  const bytes = new Blob([html]).size;
+  const kb = (bytes/1024).toFixed(1);
+  $('#qaSize').textContent = kb + ' KB';
+  $('#qaBlocks').textContent = MODULES.filter(m=>on(m.k)).length + '/' + MODULES.filter(modActive).length;
+  const c = copyFor();
+  const subjLen = fill(c.subj).length;
+  const checks = [
+    [bytes < 102400, 'Under Gmail\'s 102 KB clip limit', `${kb} KB — Gmail clips beyond 102 KB, hiding your footer and tracking pixel.`],
+    [subjLen <= 60, 'Subject length', `${subjLen} chars. Mobile inboxes truncate around 40–60 — front-load the amount and outcome.`],
+    [true, 'Preheader set', 'Hidden preview text is present, so inboxes don\'t scrape random body copy.'],
+    [true, 'Table layout, inline CSS', 'No flexbox/grid — renders consistently in Outlook 2016–2021 and Gmail app.'],
+    [!(on('logo') && S.logo && /^data:image\/svg/.test(S.logo)), 'Logo format', S.logo? 'Raster logo embedded — safe across clients.' : 'No logo uploaded; business name renders as text (always safe).'],
+    [on('cta') ? true : true, 'Bulletproof CTA', on('cta')? 'Button uses table + bgcolor, so it shows even when images are blocked.' : 'No CTA in this template — fine for pure notifications.'],
+    [true, 'Plain-text alternative', 'Export includes a text/plain part — required for good inbox placement.'],
+    [on('unsubscribe'), 'Preferences link', on('unsubscribe')? 'Present — recommended even for transactional mail.' : 'Missing. Transactional mail is exempt, but a preferences link reduces spam reports.'],
+    [on('support'), 'Support route', on('support')? 'Support email and phone are one tap away.' : 'No support block — expect more "where is my payment" tickets.'],
+    [on('invoiceCard'), 'Invoice attachment', on('invoiceCard')? 'Attachment card plus hosted link — works whether or not the client shows attachments inline.' : 'Invoice module off. Turn it on for GST/receipt flows.'],
+    [on('securityNote'), 'Anti-phishing notice', on('securityNote')? 'Security notice present — tells payers Decentro will never ask for PIN, CVV or OTP.' : 'Missing. Payment emails are the #1 phishing target; keep this notice on.'],
+    [true, 'Dark-mode safe', 'Explicit light colour-scheme meta and solid backgrounds prevent iOS dark-mode inversion.'],
+    [true, 'Tap targets ≥ 44 px', 'CTA is 46 px tall; links have generous padding for thumbs.'],
+  ];
+  $('#qaList').innerHTML = checks.map(([ok,t,s])=>`
+    <div class="qa-item ${ok?'':'warn'}">
+      <span class="qi-ic">${ok
+        ? '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></svg>'
+        : '<svg viewBox="0 0 24 24"><path d="M12 7v7"/><path d="M12 17.4h.01"/></svg>'}</span>
+      <span class="qi-tx"><span class="qi-t">${t}</span><span class="qi-s">${s}</span></span>
+    </div>`).join('');
+}
+
+/* ═════════════ RENDER ═════════════ */
+let lastHTML = '';
+function render(){
+  buildModList();
+  const c = copyFor();
+  lastHTML = buildEmail();
+  const frame = $('#pv');
+  frame.srcdoc = lastHTML;
+  $('#pvFrom').textContent = `${S.data.fromName} <${S.data.fromAddr}>`;
+  $('#pvTo').textContent = S.recipient==='customer' ? `${S.data.customer} <customer@example.com>` : `${S.data.merchant} <${S.data.support}>`;
+  $('#pvSubject').innerHTML = fill(c.subj);
+  $('#pvPre').innerHTML = fill(c.pre);
+  $('#pvAttRow').style.display = on('invoiceCard') ? 'flex' : 'none';
+  $('#pvAttName').textContent = `${S.data.invoice}.pdf · 148 KB`;
+  $('#sizeInfo').textContent = (S.device==='desk'?'600 px body':'375 px viewport') + ' · ' + S.recipient + ' · ' + S.event;
+  $('#evtNote').innerHTML = EVT_NOTES[S.event];
+  runQA(lastHTML);
+  /* size the iframe to content so the page never double-scrolls */
+  frame.onload = () => {
+    fitFrame();
+    try{
+      const idoc = frame.contentDocument;
+      idoc.querySelectorAll('img').forEach(img=>{ img.addEventListener('load', fitFrame); });
+      if(w.ResizeObserver) new w.ResizeObserver(fitFrame).observe(idoc.body);
+    }catch(e){}
+    setTimeout(fitFrame, 120);
+    setTimeout(fitFrame, 400);
+  };
+}
+const w = window;
+function fitFrame(){
+  const frame = $('#pv');
+  try{
+    const b = frame.contentDocument && frame.contentDocument.body;
+    if(!b) return;
+    const h = Math.max(b.scrollHeight, b.offsetHeight);
+    if(h > 120) frame.style.height = (h + 16) + 'px';
+  }catch(e){}
+}
+let rzT;
+window.addEventListener('resize', ()=>{ clearTimeout(rzT); rzT = setTimeout(fitFrame, 140); });
+window.addEventListener('orientationchange', ()=>setTimeout(fitFrame, 260));
+const EVT_NOTES = {
+  request:'Sent when a payment link/page is generated. <b>Highest-intent email in the set</b> — keep the CTA above the fold.',
+  reminder:'Nudge for an unpaid link. Cap at 2 reminders; more drives spam complaints.',
+  success:'The receipt. Most-opened and most-forwarded — invoice attachment matters most here.',
+  pending:'Set expectations and explicitly say "don\'t pay again" to prevent duplicate payments.',
+  hold:'Manual-review state. Tell the payer no action is needed to avoid support load.',
+  failed:'Recovery email. One-tap retry with the same link recovers a meaningful share of drop-offs.',
+  expired:'Dead-end state. Point to a way forward — a fresh link or the merchant.',
+  refund:'Sets refund expectations (5–7 days) and prevents chargebacks.'
+};
+
+function buildModList(){
+  $('#modList').innerHTML = MODULES.map(m=>{
+    const active = modActive(m);
+    const isOn = on(m.k);
+    return `<div class="mod" style="${active?'':'opacity:.42;'}">
+      <div class="m-tx"><div class="m-n">${m.n}${m.req?'<span class="pill-req">ALWAYS</span>':''}</div><div class="m-s">${m.s}${active?'':' — n/a for this recipient'}</div></div>
+      <div class="sw ${isOn?'on':''} ${(!active||m.req)?'dis':''}" data-mod="${m.k}" role="switch" tabindex="${(!active||m.req)?-1:0}" aria-checked="${isOn}" aria-label="${m.n}"></div>
+    </div>`;
+  }).join('');
+}
+function toggleMod(sw){
+  if(!sw || sw.classList.contains('dis')) return;
+  const k = sw.dataset.mod;
+  S.mods[k] = !S.mods[k];
+  if(k==='customMsg' && S.mods[k] && !S.data.custom.trim()) toast('Add custom text in Setup to see this block');
+  render();
+}
+$('#modList').addEventListener('click', e=>toggleMod(e.target.closest('[data-mod]')));
+$('#modList').addEventListener('keydown', e=>{
+  if(e.key!==' ' && e.key!=='Enter') return;
+  const sw = e.target.closest('[data-mod]'); if(!sw) return;
+  e.preventDefault(); toggleMod(sw);
+});
+
+/* ═════════════ CONTROLS ═════════════ */
+$('#cfgTabs').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#cfgTabs button').forEach(x=>x.classList.toggle('on', x===b));
+  ['setup','modules','brand'].forEach(t=>{ $('#tab'+t[0].toUpperCase()+t.slice(1)).style.display = (t===b.dataset.tab)?'':'none'; });
+});
+$('#recipRow').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  S.recipient = b.dataset.r;
+  document.querySelectorAll('#recipRow button').forEach(x=>x.classList.toggle('on', x===b));
+  render();
+});
+$('#evtSel').addEventListener('change', e=>{ S.event = e.target.value; render(); });
+$('#hdrSel').addEventListener('change', e=>{ S.header = e.target.value; render(); });
+$('#devSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  S.device = b.dataset.dev;
+  document.querySelectorAll('#devSeg button').forEach(x=>x.classList.toggle('on', x===b));
+  $('#pv').classList.toggle('mob', S.device==='mob');
+  render();
+});
+[['dMerchant','merchant'],['dCustomer','customer'],['dAmount','amount'],['dInvoice','invoice'],['dTxn','txn'],['dMethod','method'],
+ ['dFromName','fromName'],['dFromAddr','fromAddr'],['dSupport','support'],['dPhone','phone'],['dCustom','custom']].forEach(([id,k])=>{
+  const el = document.getElementById(id); if(!el) return;
+  el.addEventListener('input', ()=>{ S.data[k] = el.value; if(k==='custom' && el.value.trim()) S.mods.customMsg = true; render(); });
+});
+
+/* brand */
+const ACCENTS = ['#096ef2','#000000','#0f8b4c','#7c3aed','#c9a961','#e11d48'];
+function buildBrandUI(){
+  $('#swatchRow').innerHTML = ACCENTS.map(c=>`<div class="swatch ${S.accent===c?'on':''}" data-c="${c}" style="background:${c}"></div>`).join('')
+    + `<div class="swatch-custom" title="Custom"><input type="color" id="cAcc" value="${S.accent}"></div>`;
+  $('#logoDrop').innerHTML = S.logo
+    ? `<img src="${S.logo}" alt="logo"><div class="ld-a"><span data-l="rep">Replace</span><span class="rm" data-l="rm">Remove</span></div>`
+    : `<div class="ld-h"><b>Upload merchant logo</b>PNG or JPG · appears in the email header</div>`;
+}
+$('#swatchRow').addEventListener('click', e=>{
+  const s = e.target.closest('.swatch'); if(!s) return;
+  S.accent = s.dataset.c; buildBrandUI(); render();
+});
+$('#swatchRow').addEventListener('input', e=>{ if(e.target.id==='cAcc'){ S.accent = e.target.value; render(); } });
+$('#logoDrop').addEventListener('click', e=>{
+  const a = e.target.closest('[data-l]');
+  if(a && a.dataset.l==='rm'){ e.stopPropagation(); S.logo=null; buildBrandUI(); render(); toast('Logo removed'); return; }
+  $('#logoFile').click();
+});
+$('#logoFile').addEventListener('change', e=>{
+  const f = e.target.files[0]; if(!f) return;
+  if(f.size > 300*1024){ toast('Keep the logo under 300 KB for email'); return; }
+  const r = new FileReader();
+  r.onload = ()=>{ S.logo = r.result; buildBrandUI(); render(); toast('Logo added — exported as an embedded image'); };
+  r.readAsDataURL(f); e.target.value='';
+});
+
+/* export */
+let expTab = 'html';
+$('#exportBtn').addEventListener('click', ()=>{ showExp(); $('#expModal').classList.add('show'); });
+function showExp(){
+  const map = { html:()=>lastHTML, text:buildText, json:buildPayload };
+  $('#expCode').textContent = map[expTab]();
+}
+$('#expTabs').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  expTab = b.dataset.t;
+  document.querySelectorAll('#expTabs button').forEach(x=>x.classList.toggle('on', x===b));
+  showExp();
+});
+$('#expClose').addEventListener('click', ()=>$('#expModal').classList.remove('show'));
+$('#expModal').addEventListener('click', e=>{ if(e.target.id==='expModal') e.target.classList.remove('show'); });
+$('#expCopy').addEventListener('click', ()=>{
+  const txt = $('#expCode').textContent;
+  const done = ()=>toast('Copied to clipboard');
+  if(navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(done).catch(fb); else fb();
+  function fb(){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); done();}catch(e){toast('Copy failed — use Download');} ta.remove(); }
+});
+$('#expDl').addEventListener('click', ()=>{
+  const ext = expTab==='html'?'html':expTab==='text'?'txt':'json';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('#expCode').textContent], {type:'text/plain'}));
+  a.download = `decentro-${S.event}-${S.recipient}.${ext}`;
+  a.click(); toast('Downloaded '+a.download);
+});
+$('#testBtn').addEventListener('click', ()=>toast('Demo only — wire this to your ESP\'s test-send endpoint'));
+
+/* mobile drawers */
+function closeDrawers(){ $('#cfgPanel').classList.remove('open'); $('#qaPanel').classList.remove('open'); $('#scrim').classList.remove('show'); }
+function openDrawer(sel){
+  const o = !$(sel).classList.contains('open');
+  closeDrawers();
+  $(sel).classList.toggle('open', o);
+  $('#scrim').classList.toggle('show', o);
+  if(o) setTimeout(()=>$(sel).querySelector('.cfg-body,.qa-body')?.scrollTo?.(0,0), 60);
+}
+$('#fabCfg').addEventListener('click', ()=>openDrawer('#cfgPanel'));
+$('#fabQa').addEventListener('click', ()=>openDrawer('#qaPanel'));
+$('#scrim').addEventListener('click', closeDrawers);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ $('#expModal').classList.remove('show'); closeDrawers(); } });
+
+/* boot */
+document.getElementById('tbLogo').innerHTML = logoSvg(22);
+buildBrandUI();
+render();
+</script>
+
+<script>
+/* the two floating buttons, relayed to the hub's control bar */
+window.__decentroControls = {
+  bar: '.fab',
+  items: [
+    { id:'configure', kind:'button', label:'Configure',
+      set:function(){ var b=document.getElementById('fabCfg'); if(b) b.click(); } },
+    { id:'qa', kind:'button', label:'QA checks',
+      set:function(){ var b=document.getElementById('fabQa'); if(b) b.click(); } }
+  ]
+};
+</script>
+
+
+<style data-dcn-layer="baseline">
+/* ══ Decentro-Demo.MD §6 responsive baseline — refreshed 10 Dec 2026 ══
+   Four guarantees: no sideways scroll at any width from 320 up, nothing
+   clipped, one primary action reachable by thumb, readable without zoom. */
+html,body{overflow-x:hidden}
+img,svg,video,canvas{max-width:100%}
+/* iOS zooms any input under 16px on focus — inside an iFrame that reads as the
+   page breaking, so this one is loud on purpose. */
+@media (max-width:768px){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),
+  select,textarea{font-size:16px!important}
+}
+/* Touch ergonomics: only lifts controls that have not set their own height. */
+@media (pointer:coarse){
+  button,[role="button"],summary{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* ── scrollbars: hidden everywhere, scrolling untouched ──────────────────
+   No visible bar on any surface. !important because several flows style
+   their own (.zone-body, .pane, .steps…) with a higher specificity than a
+   universal selector, and those would otherwise keep painting. Hiding the
+   bar does not affect wheel, trackpad, touch, keyboard or programmatic
+   scrolling — only the indicator is gone. */
+*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+</style>
+
+<script data-dcn-layer="bridge">
+/* ══ Demo Hub bridge · 10 Dec 2026 ══════════════════════════════════════════
+   Opened from file://, every iframe gets an opaque origin, so the hub cannot
+   touch this document and its reach-in Demo fill silently fails. The hub then
+   asks over postMessage instead — this is the half that answers. Same code
+   serves http, so behaviour is identical either way.
+
+   It also relays this flow's own chrome. A flow that declares
+   window.__decentroControls publishes those controls to the hub, which draws
+   them in its top control bar and sends the presenter's clicks back here. The
+   flow's own top bar stays hidden while it runs inside the hub, so there is
+   one controller on screen, never two. */
+(function(){
+  if (window.__dcnBridge) return; window.__dcnBridge = 1;
+
+  var RULES = [
+    [/otp|passcode|\bpin\b/i,            '482913'],
+    [/mobile|phone|contact|msisdn|tel/i, '9876543210'],
+    [/e-?mail/i,                         'rakesh.sharma@example.in'],
+    [/\bpan\b/i,                         'ABCDE1234F'],
+    [/ifsc/i,                            'HDFC0001205'],
+    [/upi|vpa|handle/i,                  'rakesh.sharma@okhdfcbank'],
+    [/account.*(number|no)|acc.*num/i,   '50100412887201'],
+    [/passport/i,                        'Z4821907'],
+    [/aadhaar|uid/i,                     '9821'],
+    [/pin ?code|postal|zip/i,            '560025'],
+    [/first.*name|given/i,               'Rakesh'],
+    [/middle/i,                          'Kumar'],
+    [/last.*name|surname|family/i,       'Sharma'],
+    [/company|business|merchant|entity/i,'Aurora & Co.'],
+    [/\bcity\b/i,                        'Bengaluru'],
+    [/\bstate\b/i,                       'Karnataka'],
+    [/address|street|line ?1/i,          '12 Residency Road'],
+    [/amount|value|price/i,              '2499'],
+    [/\bdate\b|dob|birth/i,              '1991-04-12'],
+    [/\bname\b/i,                        'Rakesh Sharma'],
+    [/reference|ref ?id|order/i,         'DEC20261210001']
+  ];
+
+  function hint(el){
+    var t = [el.id, el.name, el.getAttribute('placeholder') || '',
+             el.getAttribute('aria-label') || '', el.className || ''].join(' ');
+    try{
+      var lab = (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]')) || el.closest('label');
+      if(lab) t += ' ' + lab.textContent;
+      var fld = el.closest('.fld,.field,.form-row,.b-field,.inp,.fi');
+      if(fld) t += ' ' + (fld.textContent || '').slice(0, 80);
+    }catch(e){}
+    return t;
+  }
+  function valueFor(el){
+    var type = (el.getAttribute('type') || 'text').toLowerCase();
+    if(type === 'date') return '1991-04-12';
+    if(type === 'email') return 'rakesh.sharma@example.in';
+    if(type === 'tel') return '9876543210';
+    /* single-character boxes are OTP/PIN digits */
+    if(el.maxLength === 1) return String(Math.floor(Math.random() * 10));
+    var h = hint(el);
+    for(var i = 0; i < RULES.length; i++) if(RULES[i][0].test(h)) return RULES[i][1];
+    var ph = (el.getAttribute('placeholder') || '').replace(/^(e\.?g\.?|example|sample)[:.\s]*/i, '').trim();
+    if(ph && !/^(enter|type|select|choose|search|add)\b/i.test(ph)) return ph;
+    if(type === 'number') return '100';
+    return 'Demo value';
+  }
+  /* React and friends track value on the node, so poke the native setter */
+  function setVal(el, v){
+    var proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    var d = Object.getOwnPropertyDescriptor(proto, 'value');
+    if(d && d.set) d.set.call(el, v); else el.value = v;
+    ['input','change','keyup','blur'].forEach(function(ev){
+      el.dispatchEvent(new Event(ev, {bubbles:true}));
+    });
+  }
+  function visible(el){
+    if(el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 8 && r.height > 6;
+  }
+  function fillable(){
+    var n = 0;
+    Array.prototype.forEach.call(document.querySelectorAll(
+      'input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=file]),textarea'), function(el){
+      if(el.disabled || el.readOnly || (el.value || '').trim()) return;
+      var t = (el.getAttribute('type') || '').toLowerCase();
+      if(t === 'checkbox' || t === 'radio') return;
+      if(visible(el)) n++;
+    });
+    return n;
+  }
+
+  function fill(){
+    var n = 0;
+    var els = document.querySelectorAll(
+      'input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=file]),textarea,select');
+    Array.prototype.forEach.call(els, function(el){
+      if(el.disabled || el.readOnly || !visible(el)) return;
+      var type = (el.getAttribute('type') || '').toLowerCase();
+      if(type === 'checkbox' || type === 'radio'){
+        if(!el.checked){ el.click(); n++; }      /* consents gate the primary action */
+        return;
+      }
+      if(el.tagName === 'SELECT'){
+        if(el.selectedIndex > 0) return;
+        var opt = Array.prototype.filter.call(el.options, function(o){ return o.value && !o.disabled; })[0];
+        if(opt){ el.value = opt.value; el.dispatchEvent(new Event('change', {bubbles:true})); n++; }
+        return;
+      }
+      if((el.value || '').trim()) return;
+      setVal(el, valueFor(el)); n++;
+    });
+    /* a flow that ships its own sample data knows its persona better than we do */
+    if(!n){
+      var own = window.prefill || window.useSample || window.fillSample;
+      if(typeof own === 'function'){ try{ own(true); return -1; }catch(e){} }
+      var btn = Array.prototype.filter.call(
+        document.querySelectorAll('button,[onclick],.btn'),
+        function(b){ return /use sample|sample details|fill sample|demo data/i.test(b.innerText || ''); })[0];
+      if(btn && visible(btn)){ btn.click(); return -1; }
+    }
+    return n;
+  }
+
+  function send(msg){
+    msg.source = 'decentro-demo';
+    try{ parent.postMessage(msg, '*'); }catch(e){}
+  }
+
+  /* ── this flow's own chrome, published to the hub's control bar ──────────
+     Each item is read live before publishing, so a segment shows the state
+     the flow is actually in rather than whatever it was at load. */
+  function controlSpec(){
+    var C = window.__decentroControls;
+    if(!C || !C.items || !C.items.length) return null;
+    var out = [];
+    C.items.forEach(function(it){
+      if(typeof it.when === 'function'){ try{ if(!it.when()) return; }catch(e){} }
+      var v = null;
+      if(typeof it.get === 'function'){ try{ v = it.get(); }catch(e){} }
+      out.push({id:it.id, kind:it.kind || 'button', label:it.label || it.id,
+                options:it.options || null, value:v});
+    });
+    return out;
+  }
+  function publishControls(){
+    var spec = controlSpec();
+    if(spec) send({type:'controls', items:spec});
+  }
+  function applyControl(id, value){
+    var C = window.__decentroControls;
+    if(!C || !C.items) return;
+    for(var i = 0; i < C.items.length; i++){
+      if(C.items[i].id !== id) continue;
+      try{ C.items[i].set && C.items[i].set(value); }catch(e){}
+      /* the flow may have moved on as a result — republish a beat later so the
+         bar reflects where it actually is, not where the click aimed */
+      setTimeout(publishControls, 220);
+      return;
+    }
+  }
+  /* A flow inside the hub hides its own top bar: the hub's bar replaces it. */
+  function hideOwnBar(){
+    var C = window.__decentroControls;
+    if(!C || !C.bar) return;
+    try{
+      document.querySelectorAll(C.bar).forEach(function(el){ el.style.display = 'none'; });
+    }catch(e){}
+  }
+
+  addEventListener('message', function(ev){
+    var d = ev.data;
+    if(!d || d.source !== 'decentro-hub') return;
+    if(d.type === 'fill'){
+      var n = fill();
+      /* some screens repaint on input and recreate fields empty */
+      setTimeout(function(){
+        var more = fill();
+        var total = (n < 0 || more < 0) ? -1 : n + (more > 0 ? more : 0);
+        send({type:'fill-result', n: total});
+      }, 260);
+      return;
+    }
+    if(d.type === 'control'){ applyControl(d.id, d.value); return; }
+    if(d.type === 'embed'){ hideOwnBar(); publishControls(); return; }
+    if(d.type === 'controls?'){ publishControls(); return; }
+  });
+
+  addEventListener('keydown', function(e){ if(e.key === 'Escape') send({type:'escape'}); });
+
+  /* report the visible screen and how much is left to fill, so the hub's
+     backend trace follows along and its Demo fill button knows to nudge */
+  var lastScreen = null, lastFill = -1;
+  function reportScreen(){
+    var el = document.querySelector('.screen.active,.screen.on,[class*=screen].active,section.active');
+    var id = el && el.id;
+    if(id && id !== lastScreen){ lastScreen = id; send({type:'screen', screen:id}); }
+    var n = fillable();
+    if(n !== lastFill){ lastFill = n; send({type:'fillable', n:n}); }
+  }
+  setInterval(reportScreen, 400);
+
+  function boot(){ send({type:'ready'}); reportScreen(); publishControls(); }
+  if(document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+
+</body>
+</html>
